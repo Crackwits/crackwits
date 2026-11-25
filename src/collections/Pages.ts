@@ -108,6 +108,7 @@ export const Pages: CollectionConfig = {
   },
   access: {
     read: publishedOrStaff,
+    readVersions: isStaff,
     create: isStaff,
     update: isStaff,
     delete: isStaff,

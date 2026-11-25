@@ -234,7 +234,6 @@ export type BriefFormData = {
   submitLabel: string
   sentLabel: string
   successMessage: string
-  recipientEmail: string
   meta: Meta
 }
 

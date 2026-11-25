@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { isStaff } from '@/access'
+import { isStaff, publishedOrStaff } from '@/access'
 import { mediaField, orderField, slugField, textList, paragraphList } from '@/fields'
 import { revalidateCollection, revalidateCollectionDelete } from '@/hooks/revalidate'
 
@@ -135,7 +135,8 @@ export const Insights: CollectionConfig = {
     description: 'Articles listed on the Insights page (internal pages or external links).',
   },
   access: {
-    read: ({ req: { user } }) => (user ? true : { _status: { equals: 'published' } }),
+    read: publishedOrStaff,
+    readVersions: isStaff,
     create: isStaff,
     update: isStaff,
     delete: isStaff,

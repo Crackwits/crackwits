@@ -1,6 +1,7 @@
 import path from 'path'
 import { fileURLToPath } from 'url'
 
+import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { redirectsPlugin } from '@payloadcms/plugin-redirects'
 import { seoPlugin } from '@payloadcms/plugin-seo'
@@ -11,29 +12,30 @@ import sharp from 'sharp'
 
 import { isAdmin, isStaff } from './access'
 import { CaseStudies } from './collections/CaseStudies'
+import { FormSubmissions } from './collections/FormSubmissions'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Industries, Insights, LegalPages, Partners, Services, TeamMembers, Testimonials } from './collections/simple'
 import { Users } from './collections/Users'
 import { allGlobals } from './globals'
-import { siteUrl } from './lib/siteUrl'
+import { env, features } from './lib/env'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
-const required = (name: string): string => {
-  const value = process.env[name]
-  if (!value) throw new Error(`Missing required environment variable: ${name}`)
-  return value
-}
-
-const origin = siteUrl()
-const s3Enabled = Boolean(process.env.S3_BUCKET)
+const origin = env.NEXT_PUBLIC_SITE_URL
+// The site is always allowed; ALLOWED_ORIGINS adds more (e.g. a staging domain).
+const allowedOrigins = [
+  origin,
+  ...(env.ALLOWED_ORIGINS?.split(',')
+    .map((value) => value.trim())
+    .filter(Boolean) ?? []),
+]
 
 export default buildConfig({
-  secret: required('PAYLOAD_SECRET'),
+  secret: env.PAYLOAD_SECRET,
   serverURL: origin,
-  cors: [origin],
-  csrf: [origin],
+  cors: allowedOrigins,
+  csrf: allowedOrigins,
   graphQL: { disable: true },
   admin: {
     user: Users.slug,
@@ -81,13 +83,27 @@ export default buildConfig({
     Testimonials,
     TeamMembers,
     LegalPages,
+    FormSubmissions,
     Media,
     Users,
   ],
   globals: allGlobals,
+  // Without SMTP settings Payload prints emails to the console instead of sending them.
+  email: features.smtp
+    ? nodemailerAdapter({
+        defaultFromAddress: env.SMTP_FROM ?? '',
+        defaultFromName: 'Crackwits',
+        transportOptions: {
+          host: env.SMTP_HOST,
+          port: env.SMTP_PORT,
+          secure: env.SMTP_PORT === 465,
+          auth: { user: env.SMTP_USER, pass: env.SMTP_PASS },
+        },
+      })
+    : undefined,
   editor: lexicalEditor(),
   db: postgresAdapter({
-    pool: { connectionString: required('DATABASE_URI') },
+    pool: { connectionString: env.DATABASE_URI },
     migrationDir: path.resolve(dirname, 'migrations'),
   }),
   upload: { limits: { fileSize: 25 * 1024 * 1024 } },
@@ -109,23 +125,23 @@ export default buildConfig({
       },
     }),
     s3Storage({
-      enabled: s3Enabled,
+      enabled: features.s3,
       collections: {
         media: {
           // Files are served straight from the bucket's public URL (R2 custom domain / public bucket).
           disablePayloadAccessControl: true,
           generateFileURL: ({ filename, prefix }) =>
-            `${required('S3_PUBLIC_URL').replace(/\/+$/, '')}/${[prefix, filename].filter(Boolean).join('/')}`,
+            `${(env.S3_PUBLIC_URL ?? '').replace(/\/+$/, '')}/${[prefix, filename].filter(Boolean).join('/')}`,
         },
       },
-      bucket: process.env.S3_BUCKET ?? '',
+      bucket: env.S3_BUCKET ?? '',
       config: {
-        endpoint: process.env.S3_ENDPOINT,
-        region: process.env.S3_REGION ?? 'auto',
+        endpoint: env.S3_ENDPOINT,
+        region: env.S3_REGION ?? 'auto',
         forcePathStyle: true,
         credentials: {
-          accessKeyId: process.env.S3_ACCESS_KEY_ID ?? '',
-          secretAccessKey: process.env.S3_SECRET_ACCESS_KEY ?? '',
+          accessKeyId: env.S3_ACCESS_KEY_ID ?? '',
+          secretAccessKey: env.S3_SECRET_ACCESS_KEY ?? '',
         },
       },
     }),

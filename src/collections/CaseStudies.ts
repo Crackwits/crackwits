@@ -102,7 +102,7 @@ export const CaseStudies: CollectionConfig = {
     livePreview: { url: ({ data }) => previewPath(data?.slug as string | undefined) },
     preview: (data) => previewPath(data?.slug as string | undefined),
   },
-  access: { read: publishedOrStaff, create: isStaff, update: isStaff, delete: isStaff },
+  access: { read: publishedOrStaff, readVersions: isStaff, create: isStaff, update: isStaff, delete: isStaff },
   hooks: {
     afterChange: [revalidateCollection('case-studies', (slug) => [`/work/${slug}`, '/work', '/'])],
     afterDelete: [revalidateCollectionDelete('case-studies', (slug) => [`/work/${slug}`, '/work', '/'])],

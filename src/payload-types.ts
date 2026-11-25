@@ -76,6 +76,7 @@ export interface Config {
     testimonials: Testimonial;
     'team-members': TeamMember;
     'legal-pages': LegalPage;
+    'form-submissions': FormSubmission;
     media: Media;
     users: User;
     redirects: Redirect;
@@ -96,6 +97,7 @@ export interface Config {
     testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
     'team-members': TeamMembersSelect<false> | TeamMembersSelect<true>;
     'legal-pages': LegalPagesSelect<false> | LegalPagesSelect<true>;
+    'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
@@ -837,7 +839,32 @@ export interface LegalPage {
   createdAt: string;
 }
 /**
- * People who can sign in to this admin panel.
+ * Project briefs sent through the contact form. Personal data: delete when no longer needed.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "form-submissions".
+ */
+export interface FormSubmission {
+  id: number;
+  fullName: string;
+  email: string;
+  phone: string;
+  services?:
+    | {
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  status: 'new' | 'contacted' | 'archived';
+  /**
+   * Whether the team notification email was sent.
+   */
+  emailed?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * People who can sign in to this admin panel. Passwords need 12+ characters.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
@@ -1045,6 +1072,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'legal-pages';
         value: number | LegalPage;
+      } | null)
+    | ({
+        relationTo: 'form-submissions';
+        value: number | FormSubmission;
       } | null)
     | ({
         relationTo: 'media';
@@ -1539,6 +1570,25 @@ export interface LegalPagesSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "form-submissions_select".
+ */
+export interface FormSubmissionsSelect<T extends boolean = true> {
+  fullName?: T;
+  email?: T;
+  phone?: T;
+  services?:
+    | T
+    | {
+        label?: T;
+        id?: T;
+      };
+  status?: T;
+  emailed?: T;
   updatedAt?: T;
   createdAt?: T;
 }

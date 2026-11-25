@@ -1,30 +1,25 @@
 "use client";
 
+import Script from "next/script";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import type { BriefFormData } from "@/lib/cms/types";
 
-/** Static export: the brief is handed to the visitor's mail client instead of a backend. */
-function buildMailto(form: HTMLFormElement, services: string[], recipient: string) {
-  const data = new FormData(form);
-  const value = (key: string) => String(data.get(key) ?? "").trim();
-  const fullName = value("fullName");
-  const body = [
-    `Full Name: ${fullName}`,
-    `Email: ${value("email")}`,
-    `Phone: ${value("countryCode")} ${value("phone")}`,
-    `Services: ${services.length ? services.join(", ") : "—"}`,
-  ].join("\n");
-  const subject = `New brief${fullName ? ` from ${fullName}` : ""}`;
-  return `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-}
+/** Public by design (Cloudflare Turnstile site key). Empty means the widget is not rendered. */
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+
+type Status = "idle" | "sending" | "sent" | "error";
+
+/** Visually hidden but still part of the form: real visitors never fill it, bots usually do. */
+const HONEYPOT_STYLE = { position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 } as const;
 
 export function BriefUsPage({ data }: { data: BriefFormData }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [heroVisible, setHeroVisible] = useState(false);
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
-  const [submitted, setSubmitted] = useState(false);
+  const [status, setStatus] = useState<Status>("idle");
+  const [errorMessage, setErrorMessage] = useState("");
   const footerRef = useRef<HTMLElement | null>(null);
   const [footerVisible, setFooterVisible] = useState(false);
 
@@ -53,10 +48,41 @@ export function BriefUsPage({ data }: { data: BriefFormData }) {
       current.includes(service) ? current.filter((item) => item !== service) : [...current, service],
     );
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    window.location.href = buildMailto(event.currentTarget, selectedServices, data.recipientEmail);
-    setSubmitted(true);
+    if (status === "sending") return;
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const text = (key: string) => String(values.get(key) ?? "");
+
+    setStatus("sending");
+    setErrorMessage("");
+    try {
+      const response = await fetch("/api/brief", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: text("fullName"),
+          email: text("email"),
+          countryCode: text("countryCode"),
+          phone: text("phone"),
+          services: selectedServices,
+          website: text("website"),
+          turnstileToken: text("cf-turnstile-response"),
+        }),
+      });
+      if (!response.ok) {
+        const body = (await response.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(body?.error ?? "Something went wrong. Please try again.");
+      }
+      form.reset();
+      setSelectedServices([]);
+      setStatus("sent");
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "Something went wrong. Please try again.");
+      setStatus("error");
+      (window as Window & { turnstile?: { reset: () => void } }).turnstile?.reset();
+    }
   };
 
   return (
@@ -97,12 +123,32 @@ export function BriefUsPage({ data }: { data: BriefFormData }) {
                 <input required name="phone" type="tel" placeholder="Phone" aria-label="Phone" />
               </div>
             </div>
-            <button className="briefus-submit" type="submit">
-              {submitted ? data.sentLabel : data.submitLabel}
+            <input
+              name="website"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              style={HONEYPOT_STYLE}
+              defaultValue=""
+            />
+            {TURNSTILE_SITE_KEY && (
+              <>
+                <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="lazyOnload" />
+                <div className="cf-turnstile" data-sitekey={TURNSTILE_SITE_KEY} data-theme="light" />
+              </>
+            )}
+            <button className="briefus-submit" type="submit" disabled={status === "sending"}>
+              {status === "sent" ? data.sentLabel : data.submitLabel}
             </button>
-            {submitted && (
+            {status === "sent" && (
               <p className="briefus-success" role="status">
                 {data.successMessage}
+              </p>
+            )}
+            {status === "error" && (
+              <p className="briefus-success" role="alert">
+                {errorMessage}
               </p>
             )}
           </form>

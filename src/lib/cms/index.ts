@@ -413,12 +413,8 @@ export const getInsightsPage = (): Promise<InsightsPageData> =>
 /* ------------------------------------------------------------------ brief */
 
 export const getBriefForm = (): Promise<BriefFormData> =>
-  run('brief-form', ['global-brief-form', 'global-site-settings'], async () => {
-    const payload = await client()
-    const [form, settings] = await Promise.all([
-      payload.findGlobal({ slug: 'brief-form', depth: 1 }),
-      payload.findGlobal({ slug: 'site-settings', depth: 0 }),
-    ])
+  run('brief-form', ['global-brief-form'], async () => {
+    const form = await (await client()).findGlobal({ slug: 'brief-form', depth: 1 })
     return {
       title: form.title,
       servicesHeading: form.servicesHeading,
@@ -429,7 +425,6 @@ export const getBriefForm = (): Promise<BriefFormData> =>
       submitLabel: form.submitLabel,
       sentLabel: form.sentLabel,
       successMessage: form.successMessage,
-      recipientEmail: settings.contactEmail,
       meta: toMeta(form.meta),
     }
   })

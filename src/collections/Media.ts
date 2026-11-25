@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { isStaff } from '@/access'
 import { generateBlurDataURL } from '@/hooks/blurDataURL'
+import { stripImageMetadata } from '@/hooks/stripImageMetadata'
 import { CMS_TAG, revalidateCollection } from '@/hooks/revalidate'
 
 export const Media: CollectionConfig = {
@@ -19,6 +20,7 @@ export const Media: CollectionConfig = {
     delete: isStaff,
   },
   hooks: {
+    beforeOperation: [stripImageMetadata],
     beforeChange: [generateBlurDataURL],
     afterChange: [revalidateCollection(CMS_TAG)],
   },
