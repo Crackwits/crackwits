@@ -1,0 +1,1246 @@
+/*
+ * Site refinements layered over the original stylesheet:
+ *  1. clean image edges on work cards (no dark hairline);
+ *  2. the reworked "Since 2020" intro reveal;
+ *  3. the shared `.reveal` entrance for sections that had none;
+ *  4. the page-change curtain and page entrance;
+ *  5. the word-by-word heading reveal;
+ *  6. the header blur in every browser;
+ *  7. keeping the hero inside small phone screens;
+ *  8. the four-line testimonial preview;
+ *  9. word-by-word text and the About page's stats, approach and
+ *     commitment entrances;
+ * 10. the partner logo marquee;
+ * 11. the homepage services' sub-headings and videos;
+ * 12. the services page's rows and industries;
+ * 13. one hover and label size for every button;
+ * 14. the About commitment image and mobile lead-team alignment;
+ * 15. the dark ↔ light section hand-off on the homepage and About page;
+ * 16. work-card hover images and opening a case study.
+ */
+
+:root {
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Dark ↔ light section colour change, as on plastic.design. */
+  --theme-fade: 0.6s ease-out;
+}
+
+/* ---------- 1. image edges ---------- */
+
+/*
+ * The card image wrappers had a near-black background behind a rounded,
+ * clipped, transformed image; anti-aliasing at the edges showed it as a dark
+ * stroke once the section turned white. Remove the backing colour, give the
+ * clip its own compositing layer, and keep the image slightly overscaled.
+ */
+.selected-card-image,
+.work-card-image,
+.cs-more-work-image {
+  background: transparent;
+  isolation: isolate;
+  transform: translateZ(0);
+  -webkit-mask-image: -webkit-radial-gradient(white, black);
+}
+
+.selected-card.is-inview .selected-card-image img {
+  transform: scale(1.012);
+}
+
+/* ---------- 2. Since 2020 intro ---------- */
+
+.since-intro-eyebrow {
+  margin: 0;
+  color: #b9bcc4;
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 1s var(--motion-ease),
+    transform 1.2s var(--motion-ease),
+    letter-spacing 1.6s var(--motion-ease),
+    color var(--theme-fade);
+}
+
+.since-intro-title {
+  max-width: 940px;
+  margin: 51px auto 0;
+  font-size: clamp(32px, 3.1vw, 46px);
+  font-weight: 400;
+  line-height: 1.26;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.since-intro-copy {
+  max-width: 700px;
+  margin: 50px auto 0;
+  color: inherit;
+  font-size: clamp(18px, 1.58vw, 23px);
+  line-height: 1.42;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
+}
+
+/*
+ * Bigger screens: above 1440px the section used to stop growing (46px title,
+ * 23px copy, 940 / 700px measures, 665px tall), leaving a small block in a
+ * lot of space. It now keeps the 1440px proportions, everything scaling with
+ * the viewport width, so the line breaks stay the same.
+ */
+@media (width > 1440px) {
+  main .since-section {
+    min-height: 46.2vw;
+    padding: 6.4vw 4.3vw 7.6vw;
+  }
+
+  .since-intro-eyebrow {
+    font-size: 1.46vw;
+  }
+
+  .since-intro-title {
+    max-width: 65.3vw;
+    margin-top: 3.54vw;
+    font-size: 3.1vw;
+  }
+
+  .since-intro-copy {
+    max-width: 48.6vw;
+    margin-top: 3.47vw;
+    font-size: 1.58vw;
+  }
+}
+
+/* Title: each word rises out of its own mask. */
+.since-intro-title .word {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+  vertical-align: top;
+}
+
+.since-intro-title .word > span {
+  display: inline-block;
+  transform: translateY(105%);
+  transition: transform 1.25s var(--motion-ease);
+  transition-delay: calc(0.12s + var(--i) * 0.045s);
+  will-change: transform;
+}
+
+/* Supporting copy: words fade up one after another. */
+.since-intro-copy .word {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.45em);
+  transition:
+    opacity 0.9s var(--motion-ease),
+    transform 1.1s var(--motion-ease);
+  transition-delay: calc(0.55s + var(--i) * 0.018s);
+}
+
+.since-section.is-visible .since-intro-eyebrow {
+  opacity: 1;
+  transform: none;
+  letter-spacing: 0;
+}
+
+.since-section.is-visible .since-intro-title .word > span {
+  transform: none;
+}
+
+.since-section.is-visible .since-intro-copy .word {
+  opacity: 1;
+  transform: none;
+}
+
+/* Dark → light hand-off into Selected Work: the title and copy inherit the
+   section's colour (section 15), so every word changes at the same moment. */
+.since-section.is-transitioned .since-intro-eyebrow {
+  color: #51565b;
+}
+
+@media (width <= 900px) {
+  .since-intro-eyebrow {
+    font-size: 18px;
+  }
+
+  .since-intro-title {
+    margin-top: 38px;
+    font-size: clamp(25px, 5.2vw, 38px);
+  }
+
+  .since-intro-copy {
+    margin-top: 38px;
+    font-size: clamp(16px, 2.8vw, 20px);
+  }
+}
+
+/* Phones and small tablets: the supporting copy gets its own side padding
+   so it doesn't run close to the screen edges. */
+@media (width <= 767px) {
+  .since-intro-copy {
+    padding-inline: clamp(16px, 6vw, 32px);
+  }
+}
+
+@media (width <= 580px) {
+  .since-intro-eyebrow {
+    font-size: 16px;
+  }
+
+  .since-intro-title {
+    margin-top: 34px;
+    font-size: clamp(26px, 7.4vw, 34px);
+    line-height: 1.2;
+  }
+
+  .since-intro-copy {
+    margin-top: 34px;
+    font-size: 17px;
+    line-height: 1.45;
+  }
+}
+
+/* ---------- 3. shared entrance ---------- */
+
+/*
+ * `.reveal` is added by <RevealOnScroll /> to sections that had no entrance
+ * animation of their own (headings get the word reveal in section 5).
+ */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 1.1s var(--motion-ease),
+    transform 1.2s var(--motion-ease);
+  transition-delay: var(--reveal-delay, 0s);
+}
+
+.reveal.is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- 4. page change ---------- */
+
+.page-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: grid;
+  place-items: center;
+  background: var(--ink, #232122);
+  pointer-events: none;
+  visibility: hidden;
+  transform: translateY(100%);
+}
+
+.page-curtain img {
+  width: 64px;
+  height: auto;
+  opacity: 0;
+  transform: translateY(24px) scale(0.92);
+  transition:
+    opacity 0.5s var(--motion-ease),
+    transform 0.6s var(--motion-ease);
+}
+
+.page-curtain--covering,
+.page-curtain--covered {
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+  transition: transform 0.56s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.page-curtain--covering img,
+.page-curtain--covered img {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.22s;
+}
+
+.page-curtain--revealing {
+  visibility: visible;
+  transform: translateY(-100%);
+  transition: transform 0.78s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.page-curtain--revealing img {
+  opacity: 0;
+  transform: translateY(-24px);
+  transition-duration: 0.3s;
+}
+
+/*
+ * New page entrance. `main` only fades (a transform on it would break the
+ * fixed header inside it); its content blocks rise in.
+ */
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes page-rise {
+  from {
+    transform: translateY(48px);
+  }
+}
+
+main.page-enter {
+  animation: page-fade 0.9s var(--motion-ease) both;
+}
+
+main.page-enter > :is(section, footer, div:not(.menu-overlay):not(.loader)) {
+  animation: page-rise 1.1s var(--motion-ease) both;
+}
+
+/* ---------- 5. heading word reveal ---------- */
+
+/*
+ * <HeadingWordReveal /> wraps each heading word in .wr-word (the mask) and
+ * .wr-inner (the moving text); words rise in sequence via --wr-delay.
+ * !important throughout: the original stylesheet styles heading spans
+ * directly (e.g. `.selected-work h2 span { display: block; opacity: 0 }`),
+ * and those rules would otherwise apply to these word spans too.
+ */
+.wr-heading .wr-word {
+  display: inline-block !important;
+  overflow: hidden !important;
+  vertical-align: top !important;
+  padding: 0 0.04em 0.12em !important;
+  margin: 0 -0.04em -0.12em !important;
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+.wr-heading .wr-inner {
+  display: inline-block !important;
+  opacity: 1 !important;
+  transform: translateY(110%) !important;
+  transition: transform 1.15s var(--motion-ease) var(--wr-delay, 0s) !important;
+  will-change: transform;
+}
+
+.wr-heading.is-wr-visible .wr-inner {
+  transform: none !important;
+}
+
+/* The original per-line heading reveals give way to the word reveal. */
+.wr-heading {
+  opacity: 1 !important;
+}
+
+.wr-heading span:not(.wr-word):not(.wr-inner) {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* ---------- 6. header blur ---------- */
+
+/*
+ * The original stylesheet only carries the -webkit- prefixed backdrop blur,
+ * which Safari understands but Chrome, Edge and Firefox ignore, so on
+ * Windows the header bar was flat. Same values, standard property.
+ */
+.header::before {
+  -webkit-backdrop-filter: blur(20px) saturate(1);
+  backdrop-filter: blur(20px) saturate(1);
+}
+
+@media (width <= 767px) {
+  body::before {
+    -webkit-backdrop-filter: blur(20px) saturate(1);
+    backdrop-filter: blur(20px) saturate(1);
+  }
+}
+
+/* ---------- 7. hero on small phones ---------- */
+
+/*
+ * While the loader runs, the hero headline starts larger than its final size
+ * on one unbroken line per row, which is wider than a small phone (e.g.
+ * 320px). Clip it to the screen so the page can't be panned sideways; the
+ * hero is full-width, so nothing that was visible is lost.
+ */
+section.hero {
+  overflow-x: clip;
+}
+
+/* ---------- 8. testimonial preview ---------- */
+
+/*
+ * The collapsed quote is stretched to its 108px wrapper, but four lines are
+ * only 107.5px at 21px and 97px at 19px (≤ 900px), so the top of a fifth
+ * line showed. -webkit-line-clamp only limits an auto height, so size the
+ * preview to exactly four lines (line-height 1.28) at every breakpoint.
+ */
+.testimonial-card-copy--short {
+  bottom: auto;
+  height: calc(4 * 1.28em);
+}
+
+/* Desktop (the 21px quote size, above 900px): slightly tighter preview box. */
+@media (width >= 901px) {
+  .testimonial-card-copy--short {
+    height: calc(4 * 1.26em);
+  }
+}
+
+/* ---------- 9. word-by-word text (About page) ---------- */
+
+/*
+ * Markup comes from <SplitWords>: `.word` spans with an `--i` index, inside a
+ * `.split-rise` (each word rises out of its own mask) or `.split-fade` (each
+ * word fades up) container. They play when an ancestor gets `.is-visible`.
+ */
+.split-rise .word {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+  vertical-align: top;
+}
+
+.split-rise .word > span {
+  display: inline-block;
+  transform: translateY(105%);
+  transition: transform 1.1s var(--motion-ease);
+  transition-delay: calc(var(--split-delay, 0s) + var(--i) * var(--split-step, 0.03s));
+  will-change: transform;
+}
+
+.is-visible .split-rise .word > span {
+  transform: none;
+}
+
+.split-fade .word {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.45em);
+  transition:
+    opacity 0.9s var(--motion-ease),
+    transform 1.1s var(--motion-ease);
+  transition-delay: calc(var(--split-delay, 0s) + var(--i) * var(--split-step, 0.015s));
+}
+
+.is-visible .split-fade .word {
+  opacity: 1;
+  transform: none;
+}
+
+/* About us: the words animate now, so the line wrappers stay put. */
+.about-site .about-story .about-story-line > span,
+.about-site .about-story .about-story-support > .about-story-line {
+  opacity: 1;
+  transform: none;
+}
+
+/* Statement: a clear word-by-word reveal; each word fades as it rises, one
+   after another, rather than whole lines appearing to move together. */
+.about-site .about-story .split-rise {
+  --split-delay: 0.15s;
+  --split-step: 0.055s;
+}
+
+.about-site .about-story .split-rise .word > span {
+  opacity: 0;
+  transition:
+    transform 0.9s var(--motion-ease),
+    opacity 0.7s var(--motion-ease);
+  transition-delay: calc(var(--split-delay, 0s) + var(--i) * var(--split-step, 0.03s));
+}
+
+.about-site .about-story.is-visible .split-rise .word > span {
+  opacity: 1;
+}
+
+/* Supporting paragraph: one continuous, centred paragraph that wraps
+   naturally (the original's per-line spans were nowrap blocks). */
+.about-site .about-story .about-story-support > .about-story-line {
+  width: 100%;
+  max-width: 900px;
+  margin-inline: auto;
+  text-align: center;
+  white-space: normal;
+}
+
+.about-site .about-story .about-story-support .about-story-line > .split-fade {
+  --split-delay: 1.4s;
+  --split-step: 0.02s;
+  display: inline;
+  white-space: normal;
+  color: inherit;
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+@media (width <= 767px) {
+  .about-site .about-story .about-story-support > .about-story-line {
+    max-width: 100%;
+  }
+}
+
+/* Tablets and laptops: exactly four lines, broken where the copy reads best. */
+.about-story-support-break {
+  display: none;
+}
+
+@media (768px <= width <= 1440px) {
+  .about-story-support-break {
+    display: initial;
+  }
+
+  .about-site .about-story .about-story-support > .about-story-line,
+  .about-site .about-story .about-story-support .about-story-line > .split-fade {
+    max-width: none;
+    white-space: nowrap;
+  }
+}
+
+/* Statistics: numbers count up (<CountUp>), then the symbol pops in and the
+   label rises; each stat runs --stat-i × 0.12s after the previous one. */
+.about-site .about-statistics.is-visible .about-statistic .about-statistic-suffix {
+  transform-origin: 20% 90%;
+  animation: about-stat-symbol-pop 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: calc(var(--stat-i, 0) * 0.12s + 0.9s);
+}
+
+@keyframes about-stat-symbol-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(0.35em) scale(0.3) rotate(-24deg);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.about-site .about-statistic p {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.8s var(--motion-ease),
+    transform 1s var(--motion-ease);
+  transition-delay: calc(var(--stat-i, 0) * 0.12s + 0.4s);
+}
+
+.about-site .about-statistics.is-visible .about-statistic p {
+  opacity: 1;
+  transform: none;
+}
+
+/* Approach: each card rises in on its own (see the observer in AboutPage),
+   then its circles pop in one after another. */
+.about-site .about-approach .about-approach-card {
+  opacity: 0;
+  transform: translateY(72px) scale(0.95);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 0.9s var(--motion-ease),
+    transform 1.15s var(--motion-ease);
+}
+
+/* Specific enough to replace the original fixed per-card delays. */
+.about-site .about-approach .about-approach-card.is-card-visible {
+  opacity: 1;
+  transform: none;
+  transition-delay: var(--card-delay, 0s);
+}
+
+.about-approach-circles span:nth-child(1) { --ci: 0; }
+.about-approach-circles span:nth-child(2) { --ci: 1; }
+.about-approach-circles span:nth-child(3) { --ci: 2; }
+.about-approach-circles span:nth-child(4) { --ci: 3; }
+
+/* Circles in a 2-column grid, always two rows tall so every card's copy
+   lines up. AboutPage moves them a cell at a time via `translate`. */
+.about-site .about-approach-circles {
+  --circle-step: 22px;
+  grid-template-columns: repeat(2, 22px);
+  grid-auto-flow: row;
+  grid-auto-columns: auto;
+  align-content: start;
+  height: 44px;
+}
+
+.about-site .about-approach-circles span {
+  transition: translate 0.66s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Backwards fill only, so the hover transforms below still apply afterwards. */
+.about-site .about-approach-card.is-card-visible .about-approach-circles span {
+  animation: about-circle-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  animation-delay: calc(var(--card-delay, 0s) + 0.45s + var(--ci, 0) * 90ms);
+}
+
+@keyframes about-circle-pop {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+/* The original's small hover nudge would fight the swaps; switch it off. */
+.about-site .about-approach-card:hover .about-approach-circles span:nth-child(n) {
+  transform: none;
+}
+
+/* All three boxes share one height (the tallest), side by side or stacked. */
+.about-site .about-approach-grid {
+  align-items: stretch;
+  grid-auto-rows: 1fr;
+}
+
+/* Commitment: heading words rise in, then the eyebrow, copy and CTA follow. */
+.about-site .about-commitment .split-rise {
+  --split-delay: 0.1s;
+  --split-step: 0.04s;
+}
+
+.about-site .about-commitment-eyebrow {
+  transition: transform 0.9s var(--motion-ease);
+}
+
+.about-site .about-commitment-support,
+.about-site .about-commitment-cta {
+  transition:
+    opacity 0.9s var(--motion-ease),
+    transform 1s var(--motion-ease),
+    color 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.about-site .about-commitment.is-visible .about-commitment-eyebrow,
+.about-site .about-commitment.is-visible .about-commitment-support,
+.about-site .about-commitment.is-visible .about-commitment-cta {
+  opacity: 1;
+  transform: none;
+}
+
+.about-site .about-commitment.is-visible .about-commitment-support {
+  transition-delay: 0.75s, 0.75s, 0s, 0s;
+}
+
+/* Order matches the button transition in section 13: only the entrance
+   (opacity, transform) waits; hover colours respond at once. */
+.about-site .about-commitment.is-visible .about-commitment-cta {
+  transition-delay: 0s, 0s, 0s, 0.9s, 0.9s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .split-rise .word > span,
+  .split-fade .word,
+  .about-site .about-statistic p,
+  .about-site .about-approach .about-approach-card,
+  .about-site .about-approach-circles span,
+  .about-site .about-commitment-eyebrow,
+  .about-site .about-commitment-support,
+  .about-site .about-commitment-cta {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+/* ---------- 10. partner logos ---------- */
+
+/*
+ * Each logo shows at the size it was designed at (its SVG's width/height,
+ * the height passed in as --logo-h) instead of being stretched or squeezed
+ * into one fixed box, with a single scale per breakpoint. Heights are capped
+ * at 80 (×scale) so the tall emblem logos (EDO, COYA, Chanca) don't
+ * dominate; nothing is ever drawn larger than designed.
+ *
+ * Desktop shows one row of all logos; mobile splits them over two rows that
+ * run in opposite directions. Durations keep the original drift speed.
+ */
+.partners-carousel {
+  --partner-scale: 1;
+  --partner-gap: 72px;
+  --partner-pad: 64px;
+}
+
+.partners-carousel > .partners-track {
+  gap: var(--partner-gap);
+  padding-inline: var(--partner-pad);
+  animation-name: partners-marquee-sized;
+}
+
+/*
+ * One copy of the logos plus one gap. The original keyframes also shifted by
+ * the track's side padding, so the loop jumped by that much each time round.
+ */
+@keyframes partners-marquee-sized {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-50% + var(--partner-pad) - var(--partner-gap) / 2));
+  }
+}
+
+.partners-carousel .partner-logo {
+  width: auto;
+  height: calc(80px * var(--partner-scale));
+}
+
+.partners-carousel .partner-logo img {
+  width: auto;
+  height: calc(min(var(--logo-h), 80) * var(--partner-scale) * 1px);
+  max-width: none;
+  object-fit: contain;
+}
+
+.partners-carousel > .partners-track--desktop {
+  animation-duration: 92s;
+}
+
+.partners-carousel > .partners-track--mobile {
+  display: none;
+  animation-duration: 40s;
+}
+
+@media (width <= 900px) {
+  .partners-carousel {
+    --partner-scale: 0.8;
+    --partner-gap: 56px;
+    --partner-pad: 20px;
+  }
+
+  .partners-carousel > .partners-track--desktop {
+    animation-duration: 73s;
+  }
+}
+
+@media (width <= 767px) {
+  .partners-carousel {
+    --partner-scale: 0.6;
+    --partner-gap: 36px;
+  }
+
+  .partners-carousel > .partners-track--desktop {
+    display: none;
+  }
+
+  .partners-carousel > .partners-track--mobile {
+    display: flex;
+  }
+}
+
+@media (width <= 580px) {
+  .partners-carousel {
+    --partner-pad: 18px;
+  }
+}
+
+/* ---------- 11. homepage services ---------- */
+
+/*
+ * The original stylesheet pins the sub-headings' opacity, transform and
+ * transition with !important, so they popped in with no motion. Animations
+ * of the separate `translate` and `clip-path` properties aren't affected:
+ * each sub-heading rises out of a mask, one after another, every time its
+ * service opens (hover / tap) or, on mobile, scrolls into view. The video
+ * wipes up from the bottom while settling from a slight zoom.
+ */
+@keyframes service-detail-in {
+  from {
+    translate: 0 0.9em;
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    translate: 0 0;
+    clip-path: inset(-20% -10% -20% -10%);
+  }
+}
+
+@keyframes service-video-in {
+  from {
+    clip-path: inset(100% 0 0 0);
+    scale: 1.14;
+  }
+  to {
+    clip-path: inset(0);
+    scale: 1;
+  }
+}
+
+.services-section .service-details-inner span:nth-child(1) { --detail-i: 0; }
+.services-section .service-details-inner span:nth-child(2) { --detail-i: 1; }
+.services-section .service-details-inner span:nth-child(3) { --detail-i: 2; }
+.services-section .service-details-inner span:nth-child(4) { --detail-i: 3; }
+
+.services-section .service-row.is-active .service-details-inner span {
+  animation: service-detail-in 0.7s var(--motion-ease) both;
+  animation-delay: calc(0.12s + var(--detail-i, 0) * 0.08s);
+}
+
+.services-section.services-section .service-preview.is-visible video {
+  animation: service-video-in 0.95s var(--motion-ease) 0.12s both;
+}
+
+@media (width <= 767px) {
+  /* Mobile shows every service open; play as each row scrolls in. */
+  .services-section .service-row .service-details-inner span {
+    animation: none;
+  }
+
+  .services-section .service-row.is-mobile-visible .service-details-inner span {
+    animation: service-detail-in 0.75s var(--motion-ease) both;
+    animation-delay: calc(0.3s + var(--detail-i, 0) * 0.09s);
+  }
+
+  .services-section .service-row.is-mobile-visible .service-mobile-image video {
+    animation: service-video-in 1.1s var(--motion-ease) 0.35s both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .services-section .service-details-inner span,
+  .services-section .service-preview video,
+  .services-section .service-mobile-image video {
+    animation: none !important;
+  }
+}
+
+/* ---------- 12. services page ---------- */
+
+/*
+ * The original only fades each row's copy and media in as two blocks, and
+ * the industries section just changes colour. Each part now has its own
+ * staggered entrance. Animations use `translate`, `scale` and `clip-path`,
+ * which the original's transform / transition rules (some !important on
+ * mobile) don't touch.
+ */
+@keyframes svc-rise {
+  from {
+    translate: 0 0.9em;
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    translate: 0 0;
+    clip-path: inset(-20% -10% -20% -10%);
+  }
+}
+
+@keyframes svc-wipe {
+  from {
+    clip-path: inset(100% 0 0 0 round 10px);
+  }
+  to {
+    clip-path: inset(0 round 10px);
+  }
+}
+
+@keyframes svc-settle {
+  from {
+    scale: 1.14;
+  }
+  to {
+    scale: 1;
+  }
+}
+
+@keyframes svc-draw {
+  from {
+    scale: 0 1;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+
+@keyframes svc-swap {
+  from {
+    opacity: 0;
+    scale: 1.08;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* Service rows. The hero section (which wraps the rows) is visible from the
+   start, so the word reveal is scoped to each row's own .is-visible. */
+.services-page .services-page-feature .split-fade .word {
+  opacity: 0;
+  transform: translateY(0.45em);
+}
+
+.services-page .services-page-feature.is-visible .split-fade .word {
+  --split-delay: 0.35s;
+  --split-step: 0.012s;
+  opacity: 1;
+  transform: none;
+}
+
+.services-page .services-page-feature.is-visible .services-page-tags span {
+  animation: svc-rise 0.75s var(--motion-ease) both;
+  animation-delay: calc(0.45s + var(--tag-i, 0) * 0.09s);
+}
+
+.services-page .services-page-feature.is-visible .services-page-video {
+  animation: svc-wipe 1.15s var(--motion-ease) 0.25s both;
+}
+
+.services-page .services-page-feature.is-visible .services-page-video video {
+  animation: svc-settle 1.6s var(--motion-ease) 0.25s both;
+}
+
+.services-page .services-page-feature::after {
+  transform-origin: 0 50%;
+}
+
+.services-page .services-page-feature.is-visible::after {
+  animation: svc-draw 1.1s var(--motion-ease) 0.5s both;
+}
+
+/* Industries. */
+.services-industries.is-visible .services-industries-eyebrow {
+  animation: svc-rise 0.8s var(--motion-ease) 0.15s both;
+}
+
+.services-industries.is-visible .services-industry-link {
+  animation: svc-rise 0.8s var(--motion-ease) both;
+  animation-delay: calc(0.25s + var(--industry-i, 0) * 0.06s);
+}
+
+.services-industries.is-visible .services-industries-image-stage {
+  animation: svc-wipe 1.2s var(--motion-ease) 0.35s both;
+}
+
+/* A new image (keyed by industry) eases in instead of cutting over. */
+.services-industries .services-industry-stage-image.is-active {
+  animation: svc-swap 0.7s var(--motion-ease) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .services-page .services-page-feature .split-fade .word {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .services-page .services-page-tags span,
+  .services-page .services-page-video,
+  .services-page .services-page-video video,
+  .services-page .services-page-feature::after,
+  .services-industries .services-industries-eyebrow,
+  .services-industries .services-industry-link,
+  .services-industries .services-industries-image-stage,
+  .services-industries .services-industry-stage-image {
+    animation: none !important;
+  }
+}
+
+/* ---------- 13. buttons ---------- */
+
+/*
+ * Every call-to-action shares the header "Work with us" hover: a soft,
+ * blurred light shape sweeps in from the right (tilted -8°) while the
+ * button frosts over and its text turns dark; and one 13px label size.
+ * Outline buttons on light surfaces use the header's light variant; the
+ * dark Submit button uses its dark-surface variant.
+ */
+.header .header-cta,
+.header .nav-cta,
+.about-site .about-commitment-cta,
+.briefus-submit {
+  font-size: 13px;
+}
+
+.about-site .about-commitment-cta,
+.briefus-submit {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease,
+    opacity 0.9s var(--motion-ease),
+    transform 1s var(--motion-ease);
+}
+
+.about-site .about-commitment-cta::before,
+.briefus-submit::before {
+  content: "";
+  position: absolute;
+  inset: -35% -22%;
+  z-index: -1;
+  border-radius: 999px;
+  background: #fff3;
+  filter: blur(2px);
+  pointer-events: none;
+  transform: translate(112%) rotate(-8deg);
+  transition:
+    transform 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.35s;
+}
+
+.about-site .about-commitment-cta:hover::before,
+.briefus-submit:hover::before {
+  background: #ffffffe6;
+  transform: translate(0) rotate(-8deg);
+}
+
+/* Light surface (as the light header). */
+.about-site .about-commitment-cta:hover {
+  color: #252325;
+  background: #f8f8f8c7;
+  border-color: #25232538;
+}
+
+/* Dark filled button (as the header over dark sections). */
+.briefus-submit:hover {
+  color: #252325;
+  background: #ffffffc7;
+  border-color: #25232538;
+}
+
+/* ---------- 14. about: commitment image, lead team ---------- */
+
+/* The image wipes up into its frame while settling from a slight zoom. */
+@keyframes about-commitment-image-in {
+  from {
+    clip-path: inset(100% 0 0 0 round 14px);
+  }
+  to {
+    clip-path: inset(0 round 14px);
+  }
+}
+
+@keyframes about-commitment-image-settle {
+  from {
+    scale: 1.18;
+  }
+}
+
+.about-site .about-commitment-visual {
+  clip-path: inset(100% 0 0 0 round 14px);
+}
+
+.about-site .about-commitment.is-visible .about-commitment-visual {
+  animation: about-commitment-image-in 1.3s var(--motion-ease) 0.3s both;
+}
+
+.about-site .about-commitment.is-visible .about-commitment-visual img {
+  animation: about-commitment-image-settle 1.8s var(--motion-ease) 0.3s backwards;
+  transition: scale 1.1s var(--motion-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .about-site .about-commitment-visual:hover img {
+    scale: 1.04;
+  }
+}
+
+/* Mobile: lead names and titles line up with the left edge of the photo. */
+@media (width <= 767px) {
+  .about-site .about-lead-person > h3,
+  .about-site .about-lead-person > p {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-site .about-commitment-visual {
+    clip-path: none;
+  }
+
+  .about-site .about-commitment-visual,
+  .about-site .about-commitment-visual img {
+    animation: none !important;
+  }
+}
+
+/* ---------- 15. dark ↔ light hand-off ---------- */
+
+/*
+ * As on plastic.design: when the light section's top crosses 60% of the
+ * viewport (lib/themeLine.ts, either direction), the sections' background
+ * and text cross-fade over 0.6s, ease-out, and nothing else moves. Text
+ * takes the section colour, so it changes in step with the background.
+ * The original only switched these on desktop (wheel only) and mobile, at
+ * different speeds; this applies at every width.
+ */
+main .since-section,
+main .selected-work,
+.about-site .about-story,
+.about-site .about-light-sections {
+  transition:
+    background-color var(--theme-fade),
+    color var(--theme-fade);
+}
+
+/* Homepage */
+main .since-section,
+main .selected-work:not(.is-transitioned) {
+  background-color: #252325;
+  color: #f7f7f5;
+}
+
+main .since-section.is-transitioned,
+main .selected-work.is-transitioned {
+  background-color: #fff;
+  color: #252325;
+}
+
+main .selected-work .selected-work-eyebrow {
+  transition:
+    opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    color var(--theme-fade);
+}
+
+/* About */
+.about-site .about-story,
+.about-site .about-light-sections:not(.is-transitioned) {
+  background-color: #252325;
+  color: #fff;
+}
+
+.about-site .about-story.is-transitioned,
+.about-site .about-light-sections.is-transitioned {
+  background-color: #fff;
+  color: #252325;
+}
+
+.about-site .about-story .about-story-eyebrow {
+  transition:
+    opacity 0.82s var(--ease-out),
+    transform 0.82s var(--ease-out),
+    color var(--theme-fade);
+}
+
+.about-site .about-story.is-transitioned .about-story-eyebrow {
+  color: #51565b;
+}
+
+/* Text that had its own colour (and so jumped or lagged) follows the section. */
+.about-site .about-story .about-story-main .about-story-line,
+.about-site .about-story .about-story-support .about-story-line,
+.about-site .about-story .about-story-line > span,
+.about-site .about-light-sections .about-statistics,
+.about-site .about-light-sections .about-statistics h2,
+.about-site .about-light-sections .about-statistic-value {
+  color: inherit;
+}
+
+/* The supporting line kept the original entrance timing (a 0.98s delay on
+   a 0s colour change), so its text snapped a second late; its words do the
+   entrance now, so the line itself needs no transition. */
+.about-site .about-story .about-story-support > .about-story-line {
+  transition: none;
+}
+
+/* ---------- 16. work cards: hover image, open into the case study ---------- */
+
+/* Hover cross-fades in the case study's banner, as on Selected Work. */
+.work-card-image--hover {
+  position: relative;
+}
+
+.work-card-image--hover .work-card-image-hover {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition:
+    opacity 0.45s ease,
+    transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.work-card:hover .work-card-image--hover .work-card-image-hover {
+  opacity: 1;
+}
+
+/*
+ * Opening a case study, modelled on plastic.design (lib/viewTransitionNav.ts):
+ * the clicked card glides up towards the top while the page fades out (0.8s),
+ * then the case study fades in (0.4s) and its banner glides up into place on
+ * plastic's long, soft curve while the title rises line by line.
+ */
+:root {
+  --cs-open-ease: cubic-bezier(0.57, 0.24, 0.08, 1);
+}
+
+html[data-cs-open="leaving"] main > :not(.header):not(.menu-overlay):not(.page-curtain) {
+  opacity: 0;
+  transition: opacity 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+@keyframes cs-open-page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+html[data-cs-open="entering"] main.cs-case-study {
+  animation: cs-open-page-in 0.4s ease-in both;
+}
+
+/* The banner: glides up from 30% lower with a fade, on every visit (this
+   replaces the original 1.5s-delayed fade-in). */
+@keyframes cs-banner-rise {
+  from {
+    opacity: 0;
+    transform: translateY(30%);
+  }
+}
+
+/* Hidden until the hero is marked visible, so it never flashes in place first. */
+.cs-case-hero .cs-case-image {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.cs-case-hero.is-visible .cs-case-image {
+  animation: cs-banner-rise 1.2s var(--cs-open-ease) 0.15s both;
+}
+
+.cs-case-hero .cs-case-image img,
+.cs-case-hero.is-visible .cs-case-image img {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-cs-open] main > *,
+  .cs-case-hero .cs-case-image {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .since-intro-eyebrow,
+  .since-intro-title .word > span,
+  .since-intro-copy .word,
+  .reveal,
+  main.page-enter,
+  main.page-enter > * {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+    clip-path: none !important;
+    letter-spacing: 0 !important;
+  }
+}
