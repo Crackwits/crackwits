@@ -3,7 +3,7 @@ import type { Block, CollectionConfig } from 'payload'
 import { isStaff, publishedOrStaff } from '@/access'
 import { group, mediaField, slugField, textList, paragraphList } from '@/fields'
 import { revalidateCollection, revalidateCollectionDelete } from '@/hooks/revalidate'
-import { siteUrl } from '@/lib/siteUrl'
+import { previewUrl } from '@/lib/previewUrl'
 
 const captions = textList('captions', 'Image captions', {
   itemLabel: 'Caption',
@@ -93,7 +93,7 @@ export const articleBlocks: Block[] = [
   },
 ]
 
-const pageUrl = (slug?: string | null): string => `${siteUrl()}/${slug && slug !== 'home' ? slug : ''}?preview=true`
+const pageUrl = (slug?: string | null): string => previewUrl(`/${slug ?? ''}`)
 
 export const Pages: CollectionConfig = {
   slug: 'pages',

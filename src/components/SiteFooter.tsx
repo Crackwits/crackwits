@@ -1,53 +1,53 @@
-import type { Ref } from "react";
+"use client";
 
-const SOCIALS = [
-  ["facebook", "Facebook", "IconWrapper.png"],
-  ["instagram", "Instagram", "IconWrapper-1.png"],
-  ["x", "X", "IconWrapper-2.png"],
-  ["behance", "Behance", "IconWrapper-3.png"],
-  ["linkedin", "LinkedIn", "IconWrapper-4.png"],
-  ["dribbble", "Dribbble", "IconWrapper-5.png"],
-] as const;
+import type { Ref } from "react";
+import { useSiteChrome } from "@/components/SiteChrome";
 
 export function SiteFooter({ footerRef, visible = false }: { footerRef?: Ref<HTMLElement>; visible?: boolean }) {
+  const { settings, footer } = useSiteChrome();
+
   return (
     <footer ref={footerRef} className={`custom-footer${visible ? " is-visible" : ""}`} data-header-theme="dark">
       <div className="custom-footer-cta">
         <p className="custom-footer-cta-line">
-          <span>Your next success story starts here.</span>
+          <span>{footer.ctaLine1}</span>
         </p>
-        <a className="custom-footer-cta-line custom-footer-cta-link" href="mailto:hello@crackwits.com">
-          <span>Let’s make it real!</span>
+        <a className="custom-footer-cta-line custom-footer-cta-link" href={`mailto:${settings.email}`}>
+          <span>{footer.ctaLine2}</span>
         </a>
       </div>
       <div className="custom-footer-contact">
         <div className="custom-footer-contact-group">
-          <a className="custom-footer-email" href="mailto:hello@crackwits.com">
-            hello@crackwits.com
+          <a className="custom-footer-email" href={`mailto:${settings.email}`}>
+            {settings.email}
           </a>
-          <p className="custom-footer-location">Kuwait City - Dubai - Beirut</p>
+          <p className="custom-footer-location">{settings.locations}</p>
         </div>
         <div className="custom-footer-contact-group custom-footer-social">
           <div className="custom-footer-social-links">
-            {SOCIALS.map(([id, label, icon]) => (
-              <a key={id} href={`#${id}`} aria-label={label}>
-                <img src={`/menu-social/${icon}`} alt="" />
+            {settings.socials.map(({ label, url, icon }) => (
+              <a key={label} href={url} aria-label={label}>
+                <img src={icon.src} alt="" />
               </a>
             ))}
           </div>
         </div>
       </div>
       <div className="custom-footer-wordmark" aria-hidden="true">
-        <img className="custom-footer-logo-base" src="/footer-attached-logo.png" alt="" />
+        {footer.wordmark && <img className="custom-footer-logo-base" src={footer.wordmark.src} alt="" />}
       </div>
       <div className="custom-footer-legal">
         <div className="custom-footer-legal-left">
-          <a href="/privacy-policy">Privacy Policy</a>
-          <a href="/terms-and-conditions">Terms &amp; Conditions</a>
-          <a href="/cookies">Cookies</a>
+          {footer.legalLinks.map(({ href, label }) => (
+            <a key={href} href={href}>
+              {label}
+            </a>
+          ))}
         </div>
-        <span className="custom-footer-copyright">CRACKWITS™ 2020–{new Date().getFullYear()}. All Rights Reserved.</span>
-        <span className="custom-footer-tagline">Works. Words. Wonders.</span>
+        <span className="custom-footer-copyright">
+          {settings.legalName} {settings.foundedYear}–{new Date().getFullYear()}. All Rights Reserved.
+        </span>
+        <span className="custom-footer-tagline">{footer.tagline}</span>
       </div>
     </footer>
   );

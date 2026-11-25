@@ -1,46 +1,32 @@
 "use client";
 
 import Link from "next/link";
+import { useSiteChrome } from "@/components/SiteChrome";
 import { useMenuBodyClass } from "@/lib/useInView";
-
-const SOCIALS = [
-  ["facebook", "Facebook", "IconWrapper.png"],
-  ["instagram", "Instagram", "IconWrapper-1.png"],
-  ["x", "X", "IconWrapper-2.png"],
-  ["behance", "Behance", "IconWrapper-3.png"],
-  ["linkedin", "LinkedIn", "IconWrapper-4.png"],
-  ["dribbble", "Dribbble", "IconWrapper-5.png"],
-] as const;
-
-const NAV = [
-  ["/work", "Work"],
-  ["/services", "Services"],
-  ["/about", "About"],
-  ["/insights", "Insights"],
-  ["/briefus", "Contact"],
-] as const;
 
 type Props = {
   /** Extra header classes, e.g. "header--light" or "cs-header". */
   variant?: string;
+  /** Overrides the CTA link from the CMS header settings. */
   ctaHref?: string;
   menuOpen: boolean;
   setMenuOpen: (open: boolean | ((open: boolean) => boolean)) => void;
 };
 
-export function SiteHeader({ variant = "header--light", ctaHref = "/briefus", menuOpen, setMenuOpen }: Props) {
+export function SiteHeader({ variant = "header--light", ctaHref, menuOpen, setMenuOpen }: Props) {
+  const { header } = useSiteChrome();
   useMenuBodyClass(menuOpen);
 
   return (
     <>
       <header className={`header work-header ${variant}${menuOpen ? " header--menu-open" : ""}`}>
         <Link className="brand" href="/" aria-label="Crackwits home">
-          <img src="/crackwits-logo.png" alt="Crackwits — Works. Words. Wonders." />
-          <img className="brand-emblem-mobile" src="/crackwits-emblem-supplied.gif" alt="Crackwits" />
+          {header.logo && <img src={header.logo.src} alt={header.logo.alt} />}
+          {header.emblem && <img className="brand-emblem-mobile" src={header.emblem.src} alt={header.emblem.alt} />}
         </Link>
         <div className="header-actions">
-          <Link className="header-cta" href={ctaHref}>
-            Work with us
+          <Link className="header-cta" href={ctaHref ?? header.ctaHref}>
+            {header.ctaLabel}
           </Link>
           <button
             className="menu-toggle"
@@ -61,6 +47,8 @@ export function SiteHeader({ variant = "header--light", ctaHref = "/briefus", me
 }
 
 export function MenuOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { header, settings, footer } = useSiteChrome();
+
   return (
     <div id="site-menu" className={`menu-overlay${open ? " is-open" : ""}`} aria-hidden={!open}>
       <div className="menu-overlay-inner">
@@ -70,33 +58,33 @@ export function MenuOverlay({ open, onClose }: { open: boolean; onClose: () => v
         </button>
         <div className="menu-left">
           <div className="menu-emblem" aria-hidden="true">
-            <img src="/crackwits-emblem-supplied.gif" alt="" />
+            {header.emblem && <img src={header.emblem.src} alt="" />}
           </div>
           <div className="menu-socials" aria-label="Social links">
-            {SOCIALS.map(([id, label, icon]) => (
-              <a key={id} className="menu-social-link" href={`#${id}`} aria-label={label}>
-                <img src={`/menu-social/${icon}`} alt="" />
+            {settings.socials.map(({ label, url, icon }) => (
+              <a key={label} className="menu-social-link" href={url} aria-label={label}>
+                <img src={icon.src} alt="" />
               </a>
             ))}
           </div>
         </div>
         <nav className="menu-nav" aria-label="Menu navigation">
-          {NAV.map(([href, label]) => (
+          {header.nav.map(({ href, label }) => (
             <Link key={href} href={href} onClick={onClose}>
               <span>{label}</span>
             </Link>
           ))}
         </nav>
         <div className="menu-bottom">
-          <a className="menu-bottom-left" href="mailto:hello@crackwits.com">
-            hello@crackwits.com
+          <a className="menu-bottom-left" href={`mailto:${settings.email}`}>
+            {settings.email}
           </a>
           <div className="menu-bottom-right">
-            <Link href="/privacy-policy">Privacy</Link>
-            <Link className="menu-bottom-cookies" href="/cookies">
-              Cookies Policy
-            </Link>
-            <Link href="/terms-and-conditions">Terms</Link>
+            {footer.menuLegalLinks.map(({ href, label }, index) => (
+              <Link key={href} href={href} className={index === 1 ? "menu-bottom-cookies" : undefined}>
+                {label}
+              </Link>
+            ))}
           </div>
         </div>
       </div>

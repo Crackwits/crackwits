@@ -3,7 +3,7 @@ import type { Block, CollectionConfig } from 'payload'
 import { isStaff, publishedOrStaff } from '@/access'
 import { group, mediaField, orderField, paragraphList, slugField, textList } from '@/fields'
 import { revalidateCollection, revalidateCollectionDelete } from '@/hooks/revalidate'
-import { siteUrl } from '@/lib/siteUrl'
+import { previewUrl } from '@/lib/previewUrl'
 
 export const CATEGORIES = [
   'F&B',
@@ -80,7 +80,7 @@ const mediaBlocks: Block[] = [
   },
 ]
 
-const previewUrl = (slug?: string | null): string => `${siteUrl()}/work/${slug ?? ''}?preview=true`
+const previewPath = (slug?: string | null): string => previewUrl(`/work/${slug ?? ''}`)
 
 export const CaseStudies: CollectionConfig = {
   slug: 'case-studies',
@@ -90,8 +90,8 @@ export const CaseStudies: CollectionConfig = {
     useAsTitle: 'name',
     defaultColumns: ['name', 'category', 'needsReview', '_status', 'order'],
     description: 'One entry per brand. Powers the Work grid and each /work/<slug> page.',
-    livePreview: { url: ({ data }) => previewUrl(data?.slug as string | undefined) },
-    preview: (data) => previewUrl(data?.slug as string | undefined),
+    livePreview: { url: ({ data }) => previewPath(data?.slug as string | undefined) },
+    preview: (data) => previewPath(data?.slug as string | undefined),
   },
   access: { read: publishedOrStaff, create: isStaff, update: isStaff, delete: isStaff },
   hooks: {

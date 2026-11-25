@@ -527,6 +527,24 @@ export const getPageSlugs = (): Promise<string[]> =>
     return result.docs.map((doc) => doc.slug)
   })
 
+export type SitemapEntry = { path: string; updatedAt: string | null }
+
+/** Every indexable URL that comes from the CMS. Case studies still marked "needs review" are noindex, so they are left out. */
+export const getSitemapEntries = (): Promise<SitemapEntry[]> =>
+  run('sitemap', ['case-studies', 'pages', 'legal-pages'], async () => {
+    const payload = await client()
+    const [studies, pages, legal] = await Promise.all([
+      payload.find({ collection: 'case-studies', depth: 0, limit: 500, pagination: false, select: { slug: true, needsReview: true, updatedAt: true } }),
+      payload.find({ collection: 'pages', depth: 0, limit: 200, pagination: false, select: { slug: true, updatedAt: true } }),
+      payload.find({ collection: 'legal-pages', depth: 0, limit: 50, pagination: false, select: { slug: true, updatedAt: true } }),
+    ])
+    return [
+      ...studies.docs.filter((doc) => !doc.needsReview).map((doc) => ({ path: `/work/${doc.slug}`, updatedAt: doc.updatedAt })),
+      ...pages.docs.map((doc) => ({ path: `/${doc.slug}`, updatedAt: doc.updatedAt })),
+      ...legal.docs.map((doc) => ({ path: `/${doc.slug}`, updatedAt: doc.updatedAt })),
+    ]
+  })
+
 export const getLegalSlugs = (): Promise<string[]> =>
   run('legal-slugs', ['legal-pages'], async () => {
     const result = await (await client()).find({ collection: 'legal-pages', depth: 0, limit: 50, pagination: false, select: { slug: true } })
