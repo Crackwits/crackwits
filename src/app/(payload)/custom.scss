@@ -1,1 +1,317 @@
-// Admin brand styling is added in Phase 3.
+// Crackwits admin theme.
+// Brand source: Crackwits brand book. Charcoal #312F31 / Ash #51565B / Lighter grey #EEEDEE,
+// secondary Jade #3FA795, Brink Pink #D7586C, Salmon #F6A288, Jay Blue #106FB6.
+// The site itself runs on ink #232122 and paper #F7F7F5, so the admin uses the same pair.
+// Typeface: URW Geometric (edited). Brand rule: never Bold or heavier, so 700 maps to SemiBold.
+
+$ink: #232122;
+$paper: #f7f7f5;
+$ash: #51565b;
+$jade: #3fa795;
+$pink: #d7586c;
+$salmon: #f6a288;
+$blue: #106fb6;
+$dark-bg: #191719;
+
+@font-face {
+  font-family: 'URW Geometric';
+  src: url('/fonts/URWGeometricLight.otf') format('opentype');
+  font-weight: 100 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'URW Geometric';
+  src: url('/fonts/URWGeometricRegular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'URW Geometric';
+  src: url('/fonts/URWGeometricMedium.otf') format('opentype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+// 600 and anything heavier use SemiBold, the heaviest weight the brand allows.
+@font-face {
+  font-family: 'URW Geometric';
+  src: url('/fonts/URWGeometricSemiBold.otf') format('opentype');
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-body: 'URW Geometric', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'URW Geometric', system-ui, sans-serif;
+  --cw-ink: #{$ink};
+  --cw-paper: #{$paper};
+  --cw-ash: #{$ash};
+  --cw-accent: #{$jade};
+}
+
+// ---- Light theme ---------------------------------------------------------
+// Elevation 0 (page) is white, 1000 (text) is ink; warm greys in between.
+html[data-theme='light'] {
+  @for $i from 0 through 20 {
+    --theme-elevation-#{$i * 50}: #{mix($ink, #ffffff, $i * 5%)};
+  }
+  --theme-elevation-50: #{$paper};
+  --theme-elevation-100: #eeedee; // Lighter grey
+  --theme-elevation-800: #{$ink};
+  --theme-elevation-1000: #{$ink};
+  --theme-bg: #ffffff;
+  --theme-input-bg: #ffffff;
+  --theme-text: #{$ink};
+  --cw-link: #{$blue};
+}
+
+// ---- Dark theme ----------------------------------------------------------
+html[data-theme='dark'] {
+  @for $i from 0 through 20 {
+    --theme-elevation-#{$i * 50}: #{mix($paper, $dark-bg, $i * 5%)};
+  }
+  --theme-elevation-0: #{$dark-bg};
+  --theme-elevation-50: #211f21;
+  --theme-elevation-1000: #{$paper};
+  --theme-bg: #{$dark-bg};
+  --theme-input-bg: #211f21;
+  --theme-text: #{$paper};
+  --cw-link: #4fa7dd; // Corn Flower, readable on dark
+}
+
+// ---- Status colours (both themes) ---------------------------------------
+html[data-theme] {
+  --theme-success-50: #eaf6f3;
+  --theme-success-100: #d4ede8;
+  --theme-success-150: #bfe4dc;
+  --theme-success-200: #a9dcd0;
+  --theme-success-250: #93d3c4;
+  --theme-success-300: #7ec9b9;
+  --theme-success-400: #62bba8;
+  --theme-success-500: #{$jade};
+  --theme-success-600: #338676;
+  --theme-success-700: #28685c;
+  --theme-success-800: #1c6961; // Pine
+  --theme-success-900: #123f3a;
+
+  --theme-error-50: #fbeef0;
+  --theme-error-100: #f6dde1;
+  --theme-error-150: #f1ccd2;
+  --theme-error-200: #ebb7bf; // Blush
+  --theme-error-250: #e6a6b0;
+  --theme-error-300: #e195a1;
+  --theme-error-400: #dd7788;
+  --theme-error-500: #{$pink};
+  --theme-error-600: #ae4656;
+  --theme-error-700: #843541;
+  --theme-error-800: #5a242c;
+  --theme-error-900: #351519;
+
+  --theme-warning-50: #fef4f0;
+  --theme-warning-100: #fde9e1;
+  --theme-warning-150: #fbdfd3;
+  --theme-warning-200: #fad4c4;
+  --theme-warning-250: #f9c9b5;
+  --theme-warning-300: #f8bea5;
+  --theme-warning-400: #f7b295;
+  --theme-warning-500: #{$salmon};
+  --theme-warning-600: #c6826a;
+  --theme-warning-700: #946151;
+  --theme-warning-800: #634039;
+  --theme-warning-900: #31201c;
+}
+
+// ---- Typography ----------------------------------------------------------
+body,
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-body);
+}
+
+// Brand voice: light, generous headings. Payload asks for 700; the font map keeps it at SemiBold.
+h1,
+h2,
+h3 {
+  font-weight: 300;
+  letter-spacing: -0.01em;
+}
+
+h4,
+h5,
+h6 {
+  font-weight: 500;
+}
+
+a {
+  text-underline-offset: 0.2em;
+}
+
+// ---- Logo and icon (light/dark swap) ------------------------------------
+.cw-logo,
+.cw-icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+.cw-logo img {
+  display: block;
+  height: auto;
+  max-width: 100%;
+}
+
+.cw-icon img {
+  width: 28px;
+  height: 28px;
+}
+
+// Light theme shows the charcoal artwork, dark theme the white one.
+// (Selectors repeat the element so they outrank the `display` rules above.)
+.cw-logo img.cw-logo__dark,
+.cw-icon img.cw-icon__dark {
+  display: none;
+}
+
+html[data-theme='dark'] {
+  .cw-logo img.cw-logo__light,
+  .cw-icon img.cw-icon__light {
+    display: none;
+  }
+
+  .cw-logo img.cw-logo__dark,
+  .cw-icon img.cw-icon__dark {
+    display: block;
+  }
+}
+
+// ---- Login ---------------------------------------------------------------
+.template-minimal {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--theme-elevation-50);
+
+  // Brand "Mosaic": the exact scalene triangle (0,0) (75.6,37.2) (46.3,101), as a quiet backdrop.
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    right: -4vw;
+    bottom: -8vh;
+    height: 90vh;
+    aspect-ratio: 75.6 / 101;
+    background: var(--theme-elevation-100);
+    clip-path: polygon(0% 0%, 100% 36.8%, 61.2% 100%);
+    transform: rotate(-8deg);
+  }
+
+  .cw-logo {
+    margin-block-end: 1.5rem;
+  }
+}
+
+.cw-login-welcome {
+  margin-block-end: 1.5rem;
+
+  h1 {
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    line-height: 1.05;
+    margin: 0.25rem 0 0.75rem;
+  }
+
+  p {
+    margin: 0;
+    color: var(--theme-elevation-600);
+  }
+
+  .cw-eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--theme-elevation-500);
+  }
+}
+
+.cw-login-help {
+  margin-block-start: 1.5rem;
+  font-size: 0.875rem;
+  color: var(--theme-elevation-600);
+
+  p {
+    margin: 0 0 0.5rem;
+  }
+
+  a {
+    color: var(--cw-link);
+  }
+}
+
+// ---- Dashboard intro and header link ------------------------------------
+.cw-dashboard-intro {
+  margin-block-end: 2rem;
+  padding: 1.5rem 1.75rem;
+  border: 1px solid var(--theme-elevation-100);
+  border-radius: var(--style-radius-m);
+  background: var(--theme-elevation-50);
+
+  h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.5rem;
+  }
+
+  ul {
+    margin: 0 0 1rem;
+    padding-inline-start: 1.1rem;
+    color: var(--theme-elevation-700);
+    line-height: 1.6;
+  }
+
+  a {
+    color: var(--cw-link);
+    font-weight: 500;
+  }
+}
+
+.cw-view-site {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: var(--style-radius-s);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--theme-text);
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--theme-elevation-100);
+    border-color: var(--theme-elevation-400);
+  }
+}
+
+// ---- Interactive details -------------------------------------------------
+:focus-visible {
+  outline: 2px solid var(--cw-accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--cw-accent);
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cw-view-site {
+    transition: none;
+  }
+}

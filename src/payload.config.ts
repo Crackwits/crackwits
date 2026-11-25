@@ -38,7 +38,29 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
-    meta: { titleSuffix: ' — Crackwits CMS' },
+    meta: {
+      titleSuffix: ' — Crackwits CMS',
+      description: 'Manage the Crackwits website: case studies, team, services and settings.',
+      icons: [
+        { rel: 'icon', type: 'image/png', url: '/icon-light.png', media: '(prefers-color-scheme: light)' },
+        { rel: 'icon', type: 'image/png', url: '/icon-dark.png', media: '(prefers-color-scheme: dark)' },
+        { rel: 'icon', type: 'image/svg+xml', url: '/favicon.svg' },
+        { rel: 'apple-touch-icon', url: '/apple-touch-icon.png' },
+      ],
+      openGraph: {
+        siteName: 'Crackwits CMS',
+        title: 'Crackwits CMS',
+        description: 'Manage the Crackwits website.',
+        images: [{ url: '/admin-og.png', width: 1200, height: 630, alt: 'Crackwits' }],
+      },
+    },
+    components: {
+      graphics: { Logo: '/components/admin/Logo', Icon: '/components/admin/Icon' },
+      beforeLogin: ['/components/admin/BeforeLogin'],
+      afterLogin: ['/components/admin/AfterLogin'],
+      beforeDashboard: ['/components/admin/BeforeDashboard'],
+      actions: ['/components/admin/ViewSite'],
+    },
     livePreview: {
       collections: [Pages.slug, CaseStudies.slug],
       breakpoints: [
@@ -48,9 +70,8 @@ export default buildConfig({
       ],
     },
   },
+  // Order sets the sidebar order: Content, Media, then Users (the redirects plugin adds Settings).
   collections: [
-    Users,
-    Media,
     Pages,
     CaseStudies,
     Insights,
@@ -60,6 +81,8 @@ export default buildConfig({
     Testimonials,
     TeamMembers,
     LegalPages,
+    Media,
+    Users,
   ],
   globals: allGlobals,
   editor: lexicalEditor(),

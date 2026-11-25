@@ -83,7 +83,7 @@ export const Footer = make({
 export const Home = make({
   slug: 'home',
   label: 'Home page',
-  admin: { group: 'Pages', description: 'Copy and featured items on the home page.' },
+  admin: { group: 'Content', description: 'Copy and featured items on the home page.' },
   fields: [
     textList('loaderGreetings', 'Loader greetings', { itemLabel: 'Greeting', description: 'Cycled by the "hello" loader. The 2nd greeting is set right-to-left (Arabic).' }),
     textList('heroLinesDesktop', 'Hero headline (desktop lines)', { itemLabel: 'Line' }),
@@ -145,7 +145,7 @@ export const Home = make({
 export const About = make({
   slug: 'about',
   label: 'About page',
-  admin: { group: 'Pages', description: 'Copy, statistics and images on the About page. Team members are managed separately.' },
+  admin: { group: 'Content', description: 'Copy, statistics and images on the About page. Team members are managed separately.' },
   fields: [
     textList('titleLines', 'Hero headline lines'),
     mediaField('teamImageDesktop', 'Team photo (desktop)', { required: true }),
@@ -218,21 +218,21 @@ export const About = make({
 export const WorkPageSettings = make({
   slug: 'work-page',
   label: 'Work page',
-  admin: { group: 'Pages', description: 'Heading and filter buttons on /work. Cards come from Case studies.' },
+  admin: { group: 'Content', description: 'Heading and filter buttons on /work. Cards come from Case studies.' },
   fields: [textList('titleLines', 'Heading lines'), textList('filters', 'Filter buttons', { itemLabel: 'Filter', description: 'First one should be "All". Others must match a case study category.' })],
 })
 
 export const ServicesPageSettings = make({
   slug: 'services-page',
   label: 'Services page',
-  admin: { group: 'Pages', description: 'Headings on /services. Services and industries are managed as collections.' },
+  admin: { group: 'Content', description: 'Headings on /services. Services and industries are managed as collections.' },
   fields: [textList('titleLines', 'Hero lines'), { name: 'industriesHeading', type: 'text', required: true }],
 })
 
 export const InsightsPageSettings = make({
   slug: 'insights-page',
   label: 'Insights page',
-  admin: { group: 'Pages', description: 'Heading and filter buttons on /insights.' },
+  admin: { group: 'Content', description: 'Heading and filter buttons on /insights.' },
   fields: [
     textList('titleLines', 'Heading lines'),
     textList('filters', 'Filter buttons', { itemLabel: 'Filter' }),
@@ -243,7 +243,7 @@ export const InsightsPageSettings = make({
 export const BriefForm = make({
   slug: 'brief-form',
   label: 'Contact (brief) form',
-  admin: { group: 'Pages', description: 'Copy and options on /briefus.' },
+  admin: { group: 'Content', description: 'Copy and options on /briefus.' },
   fields: [
     { name: 'title', type: 'text', required: true },
     { name: 'servicesHeading', type: 'text', required: true },
