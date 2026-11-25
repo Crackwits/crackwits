@@ -1,6 +1,8 @@
 import type { CollectionConfig } from 'payload'
 
 import { isStaff } from '@/access'
+import { generateBlurDataURL } from '@/hooks/blurDataURL'
+import { CMS_TAG, revalidateCollection } from '@/hooks/revalidate'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -15,6 +17,10 @@ export const Media: CollectionConfig = {
     create: isStaff,
     update: isStaff,
     delete: isStaff,
+  },
+  hooks: {
+    beforeChange: [generateBlurDataURL],
+    afterChange: [revalidateCollection(CMS_TAG)],
   },
   upload: {
     mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif', 'image/svg+xml', 'video/mp4'],
@@ -35,5 +41,10 @@ export const Media: CollectionConfig = {
       admin: { description: 'Describe the image for screen-reader users, e.g. "RAWBANK mobile app on a phone".' },
     },
     { name: 'caption', type: 'text' },
+    {
+      name: 'blurDataURL',
+      type: 'text',
+      admin: { hidden: true, readOnly: true },
+    },
   ],
 }

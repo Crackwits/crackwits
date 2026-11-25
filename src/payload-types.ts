@@ -70,6 +70,14 @@ export interface Config {
     users: User;
     media: Media;
     pages: Page;
+    'case-studies': CaseStudy;
+    insights: Insight;
+    services: Service;
+    industries: Industry;
+    partners: Partner;
+    testimonials: Testimonial;
+    'team-members': TeamMember;
+    'legal-pages': LegalPage;
     redirects: Redirect;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -82,6 +90,14 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
+    'case-studies': CaseStudiesSelect<false> | CaseStudiesSelect<true>;
+    insights: InsightsSelect<false> | InsightsSelect<true>;
+    services: ServicesSelect<false> | ServicesSelect<true>;
+    industries: IndustriesSelect<false> | IndustriesSelect<true>;
+    partners: PartnersSelect<false> | PartnersSelect<true>;
+    testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
+    'team-members': TeamMembersSelect<false> | TeamMembersSelect<true>;
+    'legal-pages': LegalPagesSelect<false> | LegalPagesSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -93,8 +109,28 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'site-settings': SiteSetting;
+    header: Header;
+    footer: Footer;
+    home: Home;
+    about: About;
+    'work-page': WorkPage;
+    'services-page': ServicesPage;
+    'insights-page': InsightsPage;
+    'brief-form': BriefForm;
+  };
+  globalsSelect: {
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    header: HeaderSelect<false> | HeaderSelect<true>;
+    footer: FooterSelect<false> | FooterSelect<true>;
+    home: HomeSelect<false> | HomeSelect<true>;
+    about: AboutSelect<false> | AboutSelect<true>;
+    'work-page': WorkPageSelect<false> | WorkPageSelect<true>;
+    'services-page': ServicesPageSelect<false> | ServicesPageSelect<true>;
+    'insights-page': InsightsPageSelect<false> | InsightsPageSelect<true>;
+    'brief-form': BriefFormSelect<false> | BriefFormSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -175,6 +211,7 @@ export interface Media {
    */
   alt: string;
   caption?: string | null;
+  blurDataURL?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -222,7 +259,7 @@ export interface Media {
   };
 }
 /**
- * Free-form pages built from content blocks.
+ * Free-form pages built from content blocks (e.g. the Creative Output article).
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
@@ -235,26 +272,141 @@ export interface Page {
    */
   slug: string;
   layout?:
-    | {
-        content: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
+    | (
+        | {
+            titleLines?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            figure: {
+              image: number | Media;
+              /**
+               * Short descriptions shown under the image, left to right.
+               */
+              captions?:
+                | {
+                    text: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              threeColumns?: boolean | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'articleHero';
+          }
+        | {
+            text: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'articleIntro';
+          }
+        | {
+            /**
+             * Selects the section styling.
+             */
+            variant: 'imagination' | 'behind' | 'refinement' | 'purpose';
+            headingLines?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            paragraphs?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * Text + image pairs (used by "Behind the scenes").
+             */
+            stories?:
+              | {
+                  reverse?: boolean | null;
+                  heading: string;
+                  paragraphs?:
+                    | {
+                        text: string;
+                        id?: string | null;
+                      }[]
+                    | null;
+                  figure: {
+                    image: number | Media;
+                    /**
+                     * Short descriptions shown under the image, left to right.
+                     */
+                    captions?:
+                      | {
+                          text: string;
+                          id?: string | null;
+                        }[]
+                      | null;
+                    threeColumns?: boolean | null;
+                  };
+                  id?: string | null;
+                }[]
+              | null;
+            wideFigure?: {
+              image?: (number | null) | Media;
+              /**
+               * Short descriptions shown under the image, left to right.
+               */
+              captions?:
+                | {
+                    text: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              threeColumns?: boolean | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'articleSection';
+          }
+        | {
+            headingLines?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            text: string;
+            caption?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'articleClosing';
+          }
+        | {
+            heading: string;
+            items?: (number | Insight)[] | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'moreInsights';
+          }
+        | {
+            content: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
               [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        };
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'richText';
-      }[]
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'richText';
+          }
+      )[]
     | null;
   meta?: {
     title?: string | null;
@@ -269,6 +421,443 @@ export interface Page {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Articles listed on the Insights page (internal pages or external links).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "insights".
+ */
+export interface Insight {
+  id: number;
+  title: string;
+  /**
+   * Matches the filter buttons, e.g. Finance, Entertainment.
+   */
+  category: string;
+  image: number | Media;
+  /**
+   * Internal path (e.g. /creative-output) or full external URL (https://…).
+   */
+  href: string;
+  /**
+   * Lower numbers appear first.
+   */
+  order?: number | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * One entry per brand. Powers the Work grid and each /work/<slug> page.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "case-studies".
+ */
+export interface CaseStudy {
+  id: number;
+  /**
+   * Brand name as it should appear, e.g. "RAWBANK".
+   */
+  name: string;
+  /**
+   * Drives the Work page filters.
+   */
+  category:
+    'F&B' | 'ENTERTAINMENT' | 'FINANCE' | 'REAL ESTATE' | 'INDUSTRIAL' | 'HEALTHCARE' | 'RETAIL' | 'HOME SERVICES';
+  /**
+   * One-line summary under the title.
+   */
+  subtitle: string;
+  /**
+   * 1348×1000 recommended. Used on /work and "More Work".
+   */
+  thumbnail: number | Media;
+  /**
+   * Cross-fades in when the card is hovered; usually the case study cover.
+   */
+  hoverImage: number | Media;
+  cover: {
+    image: number | Media;
+    /**
+     * Shows an "AI placeholder" tag while draft markers are on.
+     */
+    ai?: boolean | null;
+  };
+  /**
+   * Three short paragraphs: background, need, what CRACKWITS did.
+   */
+  overview?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  services?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Leave "Value" empty to show an em dash until a verified figure exists.
+   */
+  stats?:
+    | {
+        value?: number | null;
+        decimals?: number | null;
+        /**
+         * e.g. "%" or "k".
+         */
+        suffix?: string | null;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  brandBoard: {
+    kind: 'tokens' | 'image';
+    image?: (number | null) | Media;
+    tokens?: {
+      wordmark: string;
+      typeface:
+        | 'Montserrat'
+        | 'Playfair Display'
+        | 'DM Serif Display'
+        | 'Cormorant Garamond'
+        | 'Fraunces'
+        | 'Space Grotesk'
+        | 'Syne'
+        | 'Manrope'
+        | 'Archivo Black'
+        | 'Unbounded'
+        | 'Outfit'
+        | 'Bricolage Grotesque'
+        | 'IBM Plex Sans Arabic';
+      /**
+       * Darkest / primary colour first.
+       */
+      palette?:
+        | {
+            name: string;
+            hex: string;
+            id?: string | null;
+          }[]
+        | null;
+      line: string;
+      pattern: 'stripes' | 'dots' | 'grid' | 'arcs' | 'waves' | 'diagonal';
+      voice?:
+        | {
+            text: string;
+            id?: string | null;
+          }[]
+        | null;
+      images?:
+        | {
+            image: number | Media;
+            id?: string | null;
+          }[]
+        | null;
+    };
+  };
+  sections?:
+    | {
+        layout: 'lead' | 'feature' | 'duo';
+        titleLine1: string;
+        titleLine2: string;
+        body?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        media?:
+          | (
+              | {
+                  image: number | Media;
+                  /**
+                   * Shows an "AI placeholder" tag while draft markers are on.
+                   */
+                  ai?: boolean | null;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'image';
+                }
+              | {
+                  image: number | Media;
+                  /**
+                   * Shown in the browser bar.
+                   */
+                  url: string;
+                  nav?:
+                    | {
+                        text: string;
+                        id?: string | null;
+                      }[]
+                    | null;
+                  headline: string;
+                  cta: string;
+                  /**
+                   * Shows an "AI placeholder" tag while draft markers are on.
+                   */
+                  ai?: boolean | null;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'browser';
+                }
+              | {
+                  image: number | Media;
+                  handle: string;
+                  caption: string;
+                  /**
+                   * Shows an "AI placeholder" tag while draft markers are on.
+                   */
+                  ai?: boolean | null;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'phone';
+                }
+              | {
+                  alt: string;
+                  line: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'poster';
+                }
+            )[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  outcome: string;
+  /**
+   * Pick two other case studies.
+   */
+  more?: (number | CaseStudy)[] | null;
+  /**
+   * While ticked the page shows the small "Draft" badge and is hidden from search engines. Untick once copy and imagery are final.
+   */
+  needsReview?: boolean | null;
+  /**
+   * Assumptions made while drafting. Verify or replace each one.
+   */
+  reviewNotes?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+  };
+  /**
+   * Used in the URL: /work/<slug>.
+   */
+  slug: string;
+  /**
+   * Lower numbers appear first.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * The five service areas on the home and Services pages. Numbering follows the sort order.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services".
+ */
+export interface Service {
+  id: number;
+  title: string;
+  /**
+   * Shown on the Services page.
+   */
+  description: string;
+  /**
+   * Short capability labels (also shown on the home page).
+   */
+  tags?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Short looping MP4.
+   */
+  video: number | Media;
+  /**
+   * Lower numbers appear first.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * "Industries We Like to Work In" list on the Services page.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "industries".
+ */
+export interface Industry {
+  id: number;
+  name: string;
+  image: number | Media;
+  /**
+   * Lower numbers appear first.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Logos in the home page partner marquee.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "partners".
+ */
+export interface Partner {
+  id: number;
+  name: string;
+  logo: number | Media;
+  /**
+   * Display width in px.
+   */
+  width: number;
+  /**
+   * Display height in px.
+   */
+  height: number;
+  /**
+   * Lower numbers appear first.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Client quotes shown on the home page.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testimonials".
+ */
+export interface Testimonial {
+  id: number;
+  quote: string;
+  name: string;
+  /**
+   * e.g. "Founder at MYLK MA'AM".
+   */
+  role: string;
+  /**
+   * Lower numbers appear first.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * People shown on the About page: lead team portraits and the team table.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "team-members".
+ */
+export interface TeamMember {
+  id: number;
+  name: string;
+  role: string;
+  /**
+   * Shown in the "Notable" column. Leave empty for lead team.
+   */
+  nickname?: string | null;
+  group: 'lead' | 'team';
+  photo: number | Media;
+  /**
+   * Lower numbers appear first.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Privacy Policy, Terms & Conditions and Cookies Policy.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "legal-pages".
+ */
+export interface LegalPage {
+  id: number;
+  title: string;
+  /**
+   * Public URL, e.g. "privacy-policy".
+   */
+  slug: string;
+  /**
+   * Free text, e.g. "Last updated: 1 March 2025".
+   */
+  updated?: string | null;
+  intro?: string | null;
+  sections?:
+    | {
+        heading: string;
+        paragraphs?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        bullets?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        compactBullets?: boolean | null;
+        subheading?: string | null;
+        subBullets?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        table?: {
+          columns?:
+            | {
+                text: string;
+                id?: string | null;
+              }[]
+            | null;
+          rows?:
+            | {
+                cells?:
+                  | {
+                      text: string;
+                      id?: string | null;
+                    }[]
+                  | null;
+                id?: string | null;
+              }[]
+            | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Send old URLs to new ones.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -279,10 +868,15 @@ export interface Redirect {
   from: string;
   to?: {
     type?: ('reference' | 'custom') | null;
-    reference?: {
-      relationTo: 'pages';
-      value: number | Page;
-    } | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'case-studies';
+          value: number | CaseStudy;
+        } | null);
     url?: string | null;
   };
   updatedAt: string;
@@ -417,6 +1011,38 @@ export interface PayloadLockedDocument {
         value: number | Page;
       } | null)
     | ({
+        relationTo: 'case-studies';
+        value: number | CaseStudy;
+      } | null)
+    | ({
+        relationTo: 'insights';
+        value: number | Insight;
+      } | null)
+    | ({
+        relationTo: 'services';
+        value: number | Service;
+      } | null)
+    | ({
+        relationTo: 'industries';
+        value: number | Industry;
+      } | null)
+    | ({
+        relationTo: 'partners';
+        value: number | Partner;
+      } | null)
+    | ({
+        relationTo: 'testimonials';
+        value: number | Testimonial;
+      } | null)
+    | ({
+        relationTo: 'team-members';
+        value: number | TeamMember;
+      } | null)
+    | ({
+        relationTo: 'legal-pages';
+        value: number | LegalPage;
+      } | null)
+    | ({
         relationTo: 'redirects';
         value: number | Redirect;
       } | null);
@@ -494,6 +1120,7 @@ export interface UsersSelect<T extends boolean = true> {
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
+  blurDataURL?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -560,6 +1187,115 @@ export interface PagesSelect<T extends boolean = true> {
   layout?:
     | T
     | {
+        articleHero?:
+          | T
+          | {
+              titleLines?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              figure?:
+                | T
+                | {
+                    image?: T;
+                    captions?:
+                      | T
+                      | {
+                          text?: T;
+                          id?: T;
+                        };
+                    threeColumns?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        articleIntro?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+              blockName?: T;
+            };
+        articleSection?:
+          | T
+          | {
+              variant?: T;
+              headingLines?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              paragraphs?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              stories?:
+                | T
+                | {
+                    reverse?: T;
+                    heading?: T;
+                    paragraphs?:
+                      | T
+                      | {
+                          text?: T;
+                          id?: T;
+                        };
+                    figure?:
+                      | T
+                      | {
+                          image?: T;
+                          captions?:
+                            | T
+                            | {
+                                text?: T;
+                                id?: T;
+                              };
+                          threeColumns?: T;
+                        };
+                    id?: T;
+                  };
+              wideFigure?:
+                | T
+                | {
+                    image?: T;
+                    captions?:
+                      | T
+                      | {
+                          text?: T;
+                          id?: T;
+                        };
+                    threeColumns?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        articleClosing?:
+          | T
+          | {
+              headingLines?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              text?: T;
+              caption?: T;
+              id?: T;
+              blockName?: T;
+            };
+        moreInsights?:
+          | T
+          | {
+              heading?: T;
+              items?: T;
+              id?: T;
+              blockName?: T;
+            };
         richText?:
           | T
           | {
@@ -578,6 +1314,307 @@ export interface PagesSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "case-studies_select".
+ */
+export interface CaseStudiesSelect<T extends boolean = true> {
+  name?: T;
+  category?: T;
+  subtitle?: T;
+  thumbnail?: T;
+  hoverImage?: T;
+  cover?:
+    | T
+    | {
+        image?: T;
+        ai?: T;
+      };
+  overview?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  services?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  stats?:
+    | T
+    | {
+        value?: T;
+        decimals?: T;
+        suffix?: T;
+        label?: T;
+        id?: T;
+      };
+  brandBoard?:
+    | T
+    | {
+        kind?: T;
+        image?: T;
+        tokens?:
+          | T
+          | {
+              wordmark?: T;
+              typeface?: T;
+              palette?:
+                | T
+                | {
+                    name?: T;
+                    hex?: T;
+                    id?: T;
+                  };
+              line?: T;
+              pattern?: T;
+              voice?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              images?:
+                | T
+                | {
+                    image?: T;
+                    id?: T;
+                  };
+            };
+      };
+  sections?:
+    | T
+    | {
+        layout?: T;
+        titleLine1?: T;
+        titleLine2?: T;
+        body?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        media?:
+          | T
+          | {
+              image?:
+                | T
+                | {
+                    image?: T;
+                    ai?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              browser?:
+                | T
+                | {
+                    image?: T;
+                    url?: T;
+                    nav?:
+                      | T
+                      | {
+                          text?: T;
+                          id?: T;
+                        };
+                    headline?: T;
+                    cta?: T;
+                    ai?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              phone?:
+                | T
+                | {
+                    image?: T;
+                    handle?: T;
+                    caption?: T;
+                    ai?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              poster?:
+                | T
+                | {
+                    alt?: T;
+                    line?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+            };
+        id?: T;
+      };
+  outcome?: T;
+  more?: T;
+  needsReview?: T;
+  reviewNotes?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  slug?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "insights_select".
+ */
+export interface InsightsSelect<T extends boolean = true> {
+  title?: T;
+  category?: T;
+  image?: T;
+  href?: T;
+  order?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services_select".
+ */
+export interface ServicesSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  tags?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  video?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "industries_select".
+ */
+export interface IndustriesSelect<T extends boolean = true> {
+  name?: T;
+  image?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "partners_select".
+ */
+export interface PartnersSelect<T extends boolean = true> {
+  name?: T;
+  logo?: T;
+  width?: T;
+  height?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testimonials_select".
+ */
+export interface TestimonialsSelect<T extends boolean = true> {
+  quote?: T;
+  name?: T;
+  role?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "team-members_select".
+ */
+export interface TeamMembersSelect<T extends boolean = true> {
+  name?: T;
+  role?: T;
+  nickname?: T;
+  group?: T;
+  photo?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "legal-pages_select".
+ */
+export interface LegalPagesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  updated?: T;
+  intro?: T;
+  sections?:
+    | T
+    | {
+        heading?: T;
+        paragraphs?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        bullets?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        compactBullets?: T;
+        subheading?: T;
+        subBullets?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        table?:
+          | T
+          | {
+              columns?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              rows?:
+                | T
+                | {
+                    cells?:
+                      | T
+                      | {
+                          text?: T;
+                          id?: T;
+                        };
+                    id?: T;
+                  };
+            };
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -667,6 +1704,875 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Company details and defaults used across the whole site.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  siteName: string;
+  defaultTitle: string;
+  defaultDescription: string;
+  /**
+   * 1200×630 recommended.
+   */
+  defaultOgImage?: (number | null) | Media;
+  /**
+   * Shown in the menu and footer; receives brief form submissions.
+   */
+  contactEmail: string;
+  /**
+   * e.g. "Kuwait City - Dubai - Beirut".
+   */
+  locations: string;
+  /**
+   * Shown in the menu and footer. Placeholder "#" links render but go nowhere.
+   */
+  socialLinks?:
+    | {
+        /**
+         * e.g. Instagram
+         */
+        label: string;
+        url: string;
+        icon: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Start of the copyright range.
+   */
+  foundedYear: number;
+  legalName: string;
+  notFound?: {
+    headingLines?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    links?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Logo, call-to-action button and the main navigation.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "header".
+ */
+export interface Header {
+  id: number;
+  logo: number | Media;
+  emblem: number | Media;
+  ctaLabel: string;
+  ctaHref: string;
+  navItems?:
+    | {
+        label: string;
+        /**
+         * Path like /work, or a full URL.
+         */
+        href: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Footer call-to-action, wordmark and legal links.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "footer".
+ */
+export interface Footer {
+  id: number;
+  ctaLine1: string;
+  /**
+   * Linked to the contact email.
+   */
+  ctaLine2: string;
+  wordmark: number | Media;
+  tagline: string;
+  legalLinks?:
+    | {
+        label: string;
+        /**
+         * Path like /work, or a full URL.
+         */
+        href: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Short links at the bottom of the full-screen menu.
+   */
+  menuLegalLinks?:
+    | {
+        label: string;
+        /**
+         * Path like /work, or a full URL.
+         */
+        href: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Copy and featured items on the home page.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home".
+ */
+export interface Home {
+  id: number;
+  /**
+   * Cycled by the "hello" loader. The 2nd greeting is set right-to-left (Arabic).
+   */
+  loaderGreetings?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  heroLinesDesktop?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  heroLinesMobile?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  showreel: number | Media;
+  since: {
+    eyebrow: string;
+    title: string;
+    copy: string;
+  };
+  selectedWork: {
+    eyebrow: string;
+    titleLines?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    items?:
+      | {
+          caseStudy: number | CaseStudy;
+          /**
+           * Overrides the case study name on the card (optional).
+           */
+          label?: string | null;
+          image: number | Media;
+          hoverImage?: (number | null) | Media;
+          defaultImageClass?: boolean | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  services: {
+    eyebrow: string;
+    headingLines?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  partners: {
+    eyebrow: string;
+    heading: string;
+  };
+  testimonials: {
+    eyebrow: string;
+    headingLines?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Copy, statistics and images on the About page. Team members are managed separately.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "about".
+ */
+export interface About {
+  id: number;
+  titleLines?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  teamImageDesktop: number | Media;
+  teamImageMobile: number | Media;
+  teamImageAlt: string;
+  storyEyebrow: string;
+  /**
+   * Desktop line breaks follow these lines.
+   */
+  storyLines?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  storySupportLines?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  carousel?:
+    | {
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  statsHeading: string;
+  stats?:
+    | {
+        value: number;
+        suffix?: string | null;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  approach: {
+    eyebrow: string;
+    headingLines?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    cards?:
+      | {
+          titleLines?:
+            | {
+                text: string;
+                id?: string | null;
+              }[]
+            | null;
+          description: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  leadTeam: {
+    eyebrow: string;
+    headingLines?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    tableColumns?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  commitment: {
+    eyebrow: string;
+    text: string;
+    desktopLines?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    mobileLines?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    support: string;
+    ctaLabel: string;
+    ctaHref: string;
+    image: number | Media;
+  };
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Heading and filter buttons on /work. Cards come from Case studies.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "work-page".
+ */
+export interface WorkPage {
+  id: number;
+  titleLines?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * First one should be "All". Others must match a case study category.
+   */
+  filters?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Headings on /services. Services and industries are managed as collections.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services-page".
+ */
+export interface ServicesPage {
+  id: number;
+  titleLines?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  industriesHeading: string;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Heading and filter buttons on /insights.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "insights-page".
+ */
+export interface InsightsPage {
+  id: number;
+  titleLines?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  filters?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  cursorLabel: string;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Copy and options on /briefus.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "brief-form".
+ */
+export interface BriefForm {
+  id: number;
+  title: string;
+  servicesHeading: string;
+  serviceOptions?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  contactHeading: string;
+  countryCodes?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  defaultCountryCode: string;
+  submitLabel: string;
+  sentLabel: string;
+  successMessage: string;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  siteName?: T;
+  defaultTitle?: T;
+  defaultDescription?: T;
+  defaultOgImage?: T;
+  contactEmail?: T;
+  locations?: T;
+  socialLinks?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        icon?: T;
+        id?: T;
+      };
+  foundedYear?: T;
+  legalName?: T;
+  notFound?:
+    | T
+    | {
+        headingLines?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        links?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "header_select".
+ */
+export interface HeaderSelect<T extends boolean = true> {
+  logo?: T;
+  emblem?: T;
+  ctaLabel?: T;
+  ctaHref?: T;
+  navItems?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "footer_select".
+ */
+export interface FooterSelect<T extends boolean = true> {
+  ctaLine1?: T;
+  ctaLine2?: T;
+  wordmark?: T;
+  tagline?: T;
+  legalLinks?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+        id?: T;
+      };
+  menuLegalLinks?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home_select".
+ */
+export interface HomeSelect<T extends boolean = true> {
+  loaderGreetings?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  heroLinesDesktop?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  heroLinesMobile?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  showreel?: T;
+  since?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        copy?: T;
+      };
+  selectedWork?:
+    | T
+    | {
+        eyebrow?: T;
+        titleLines?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        items?:
+          | T
+          | {
+              caseStudy?: T;
+              label?: T;
+              image?: T;
+              hoverImage?: T;
+              defaultImageClass?: T;
+              id?: T;
+            };
+      };
+  services?:
+    | T
+    | {
+        eyebrow?: T;
+        headingLines?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+      };
+  partners?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+      };
+  testimonials?:
+    | T
+    | {
+        eyebrow?: T;
+        headingLines?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+      };
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "about_select".
+ */
+export interface AboutSelect<T extends boolean = true> {
+  titleLines?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  teamImageDesktop?: T;
+  teamImageMobile?: T;
+  teamImageAlt?: T;
+  storyEyebrow?: T;
+  storyLines?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  storySupportLines?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  carousel?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  statsHeading?: T;
+  stats?:
+    | T
+    | {
+        value?: T;
+        suffix?: T;
+        label?: T;
+        id?: T;
+      };
+  approach?:
+    | T
+    | {
+        eyebrow?: T;
+        headingLines?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        cards?:
+          | T
+          | {
+              titleLines?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              description?: T;
+              id?: T;
+            };
+      };
+  leadTeam?:
+    | T
+    | {
+        eyebrow?: T;
+        headingLines?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        tableColumns?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+      };
+  commitment?:
+    | T
+    | {
+        eyebrow?: T;
+        text?: T;
+        desktopLines?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        mobileLines?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        support?: T;
+        ctaLabel?: T;
+        ctaHref?: T;
+        image?: T;
+      };
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "work-page_select".
+ */
+export interface WorkPageSelect<T extends boolean = true> {
+  titleLines?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  filters?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services-page_select".
+ */
+export interface ServicesPageSelect<T extends boolean = true> {
+  titleLines?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  industriesHeading?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "insights-page_select".
+ */
+export interface InsightsPageSelect<T extends boolean = true> {
+  titleLines?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  filters?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  cursorLabel?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "brief-form_select".
+ */
+export interface BriefFormSelect<T extends boolean = true> {
+  title?: T;
+  servicesHeading?: T;
+  serviceOptions?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  contactHeading?: T;
+  countryCodes?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  defaultCountryCode?: T;
+  submitLabel?: T;
+  sentLabel?: T;
+  successMessage?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "collections_widget".
  */
@@ -684,10 +2590,15 @@ export interface TaskSchedulePublish {
   input: {
     type?: ('publish' | 'unpublish') | null;
     locale?: string | null;
-    doc?: {
-      relationTo: 'pages';
-      value: number | Page;
-    } | null;
+    doc?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'case-studies';
+          value: number | CaseStudy;
+        } | null);
     global?: string | null;
     user?: {
       relationTo: 'users';

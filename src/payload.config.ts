@@ -10,9 +10,12 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 
 import { isAdmin, isStaff } from './access'
+import { CaseStudies } from './collections/CaseStudies'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
+import { Industries, Insights, LegalPages, Partners, Services, TeamMembers, Testimonials } from './collections/simple'
 import { Users } from './collections/Users'
+import { allGlobals } from './globals'
 import { siteUrl } from './lib/siteUrl'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -37,7 +40,7 @@ export default buildConfig({
     importMap: { baseDir: path.resolve(dirname) },
     meta: { titleSuffix: ' — Crackwits CMS' },
     livePreview: {
-      collections: [Pages.slug],
+      collections: [Pages.slug, CaseStudies.slug],
       breakpoints: [
         { label: 'Mobile', name: 'mobile', width: 375, height: 812 },
         { label: 'Tablet', name: 'tablet', width: 768, height: 1024 },
@@ -45,7 +48,20 @@ export default buildConfig({
       ],
     },
   },
-  collections: [Users, Media, Pages],
+  collections: [
+    Users,
+    Media,
+    Pages,
+    CaseStudies,
+    Insights,
+    Services,
+    Industries,
+    Partners,
+    Testimonials,
+    TeamMembers,
+    LegalPages,
+  ],
+  globals: allGlobals,
   editor: lexicalEditor(),
   db: postgresAdapter({
     pool: { connectionString: required('DATABASE_URI') },
@@ -56,13 +72,14 @@ export default buildConfig({
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   plugins: [
     seoPlugin({
-      collections: [Pages.slug],
+      collections: [Pages.slug, CaseStudies.slug, Insights.slug],
+      globals: ['home', 'about', 'work-page', 'services-page', 'insights-page', 'brief-form'],
       uploadsCollection: Media.slug,
       tabbedUI: true,
       generateTitle: ({ doc }) => (doc?.title ? `${doc.title} — Crackwits` : 'Crackwits'),
     }),
     redirectsPlugin({
-      collections: [Pages.slug],
+      collections: [Pages.slug, CaseStudies.slug],
       overrides: {
         admin: { group: 'Settings', description: 'Send old URLs to new ones.' },
         access: { read: () => true, create: isStaff, update: isStaff, delete: isAdmin },
