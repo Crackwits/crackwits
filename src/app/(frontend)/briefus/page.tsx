@@ -1,11 +1,22 @@
 import type { Metadata } from "next";
 import { BriefUsPage } from "@/components/pages/BriefUsPage";
+import { getBriefForm, getSiteDefaults } from "@/lib/cms";
+import { buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Crackwits — Contact",
-  description: "Crackwits builds work, words and wonders that elevate brands.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const [data, defaults] = await Promise.all([getBriefForm(), getSiteDefaults()]);
+  return buildMetadata({
+    meta: data.meta,
+    label: "Contact",
+    siteName: defaults.siteName,
+    defaultTitle: defaults.title,
+    defaultDescription: defaults.description,
+    defaultImage: defaults.image,
+    path: "/briefus",
+  });
+}
 
-export default function Page() {
-  return <BriefUsPage />;
+export default async function Page() {
+  const data = await getBriefForm();
+  return <BriefUsPage data={data} />;
 }

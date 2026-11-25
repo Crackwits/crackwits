@@ -2,43 +2,14 @@
 
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { CmsImage } from "@/components/CmsImage";
 import { SiteFooter } from "@/components/SiteFooter";
 import { MenuOverlay } from "@/components/SiteHeader";
+import { useSiteChrome } from "@/components/SiteChrome";
 import { SplitWords, wordCount } from "@/components/SplitWords";
+import type { AboutData } from "@/lib/cms/types";
 import { onThemeLine } from "@/lib/themeLine";
 import { useMenuBodyClass } from "@/lib/useInView";
-
-const CAROUSEL_IMAGES = [
-  "A19_7f3760c418.webp",
-  "IMG_8955_21bfb8b22d.webp",
-  "A2_ba70041d1f.webp",
-  "IMG_8950_587bd9afac.webp",
-  "about_image1_6a55bc0419.png",
-  "about_image2_4d4c98a5ac.png",
-];
-
-const STATISTICS = [
-  { value: 80, suffix: "+", label: "Global Clients" },
-  { value: 100, suffix: "+", label: "Projects Launched" },
-  { value: 88, suffix: "%", label: "Referral Rate" },
-  { value: 14, suffix: "+", label: "Countries" },
-];
-
-/** "About us" statement; desktop breaks between these lines. */
-const STORY_LINES = [
-  "Our culture is wired with the belief that the strongest brands",
-  "are never shaped by convention. They are shaped by sharp",
-  "thinking, strategic clarity, and the courage to push beyond",
-  "what is expected.",
-];
-
-/** Supporting copy; on tablets and laptops it breaks into these four lines. */
-const STORY_SUPPORT_LINES = [
-  "With a mindset rooted in challenging limits",
-  "and uncovering smarter ways forward, the agency",
-  "creates work that is designed to perform,",
-  "scale, and leave a lasting mark.",
-];
 
 /** Count-up length for the statistics, and the gap between each stat starting. */
 const COUNT_MS = 1200;
@@ -57,76 +28,16 @@ const CIRCLE_PATHS: Cell[][] = [
 ];
 const CIRCLE_STEP_MS = 1000;
 
+/** Decorative per-card markup: modifier class and which circles are filled (true) or outline (false). */
+const APPROACH_CARD_CLASSES = ["one", "two", "three"];
+const APPROACH_CIRCLES: boolean[][] = [
+  [true, false],
+  [true, false, true],
+  [true, true, true, false],
+];
+
 /** Word index each line starts at, so a multi-line text staggers as one run. */
 const lineOffsets = (lines: string[]) => lines.map((_, i) => lines.slice(0, i).reduce((n, l) => n + wordCount(l), 0));
-
-const COMMITMENT_TEXT =
-  "At CRACKWITS, we are committed to creating meaningful brand experiences that combine strategy, creativity, and technology.";
-
-const COMMITMENT_LINES_DESKTOP = [
-  "At CRACKWITS, we are committed",
-  "to creating meaningful brand",
-  "experiences that combine strategy,",
-  "creativity, and technology.",
-];
-
-const COMMITMENT_LINES_MOBILE = [
-  "At CRACKWITS, we are",
-  "committed to creating",
-  "meaningful brand",
-  "experiences that combine",
-  "strategy,creativity, and",
-  "technology.",
-];
-
-/** [name, role, notable] */
-const TEAM = [
-  ["Rouwayna Merheb", "Senior Project Manager", "Meticulously Organized"],
-  ["Nour Moukarzel", "Senior Project Manager", "Voilà, Delivered"],
-  ["Fatima Farhat", "Senior Web Developer", "CodeGPT"],
-  ["Johnny Bou Malhab", "Senior Product Designer UI/UX", "Jack of All Trades"],
-  ["Bill Bahous", "Operations & Traffic Manager", "Smooth Operator"],
-  ["Tatiana Karam", "Art Director", "Aesthetic Visionary"],
-  ["Jack El Hajj", "Senior SEO Manager", "Search Sensei"],
-  ["Ali Assaad", "Marketing Associate", "Ad-venger"],
-  ["Hind Chalak", "Communication Manager", "Conversation Curator"],
-  ["Zeina Bou Mjahed", "Junior Manager", "Pressure Proof"],
-  ["Joanna Jallad", "Project Manager", "Junior Juggler"],
-  ["Ramez Megahed", "Web Developer", "Web Wizard"],
-  ["Iqra Moin Uddin", "UI /UX Designer", "Site Sculptor"],
-  ["Faisal Nawaz", "Senior Finalizer", "Pixel Perfectionist"],
-  ["Romy Salameh", "SM Content Coordinator", "Scroll Stopper"],
-  ["Elsy Kheir", "SM Content Coordinator", "Social Mediaholic"],
-  ["Jaafar Mohammad", "SEO Executive", "Keyword Keeper"],
-  ["Rafka Chamoun", "Administrative Manager", "Multitasking Maven"],
-] as const;
-
-const LEAD_PORTRAITS = [
-  "/about/lead-team/Amr_profile_6807340cd5.webp",
-  "/about/lead-team/Carla_Profile_copy_88e610975b.webp",
-];
-
-/** Portraits, index-aligned with TEAM. Some are served from the original CMS, as on the live site. */
-const TEAM_PORTRAITS = [
-  "/about/team/Rouwayna_profile_attached.webp",
-  "/about/team/Nour_profile_copy_6e58cd48b8.webp",
-  "/about/team/Fatima_profile_4685d25a84.webp",
-  "/about/team/Johnny_profile_copy_18241938c3.webp",
-  "/about/team/Bill_Profile_copy_d333139537.webp",
-  "/about/team/Tatiana_profile_copy_2b7e3c42b9.webp",
-  "/about/team/Jack_profile_a070c6007c.webp",
-  "/about/team/Ali_Profile_copy_6e5f765aed.webp",
-  "/about/team/Hind_profile_copy_7e010801fe.webp",
-  "/about/team/Zeina_Profile_copy_898ec59cd0.webp",
-  "/about/team/Joanna_profile_copy_33d1aeaea3.webp",
-  "/about/team/Ramez_profile_451ecdfc07.webp",
-  "/about/team/Iqra_profile_062e37516e.webp",
-  "/about/team/Faisal_profile_b998025677.webp",
-  "/about/team/Romy_Profile_copy_0d8f2c7580.webp",
-  "/about/team/Elsy_Profile_copy_0f4f5415e1.webp",
-  "/about/team/Jaafar_profile_d2d12bc7b2.webp",
-  "/about/team/Rafka_profile_copy_e2df7340b9.webp",
-];
 
 type Preview = { src: string; name: string; x: number; y: number };
 
@@ -164,7 +75,10 @@ function CountUp({ value, start, delay }: { value: number; start: boolean; delay
   return <span aria-hidden="true">{current}</span>;
 }
 
-export function AboutPage() {
+export function AboutPage({ data }: { data: AboutData }) {
+  const { header } = useSiteChrome();
+  const { team, commitment } = data;
+  const leads = data.leadTeam.leads;
   const [menuOpen, setMenuOpen] = useState(false);
   const [storyVisible, setStoryVisible] = useState(false);
   const [lightTransitioned, setLightTransitioned] = useState(false);
@@ -188,11 +102,12 @@ export function AboutPage() {
 
   // Preload portraits so hover previews appear instantly.
   useEffect(() => {
-    [...LEAD_PORTRAITS, ...TEAM_PORTRAITS].forEach((src) => {
+    [...leads, ...team].forEach((person) => {
+      if (!person.photo) return;
       const image = new Image();
-      image.src = src;
+      image.src = person.photo.src;
     });
-  }, []);
+  }, [leads, team]);
 
   useEffect(() => {
     const section = storyRef.current;
@@ -394,13 +309,13 @@ export function AboutPage() {
         if (!best) return;
         const index = rows.indexOf(best.target);
         if (index < 0) return;
-        setPreview({ src: TEAM_PORTRAITS[index], name: TEAM[index][0], x: 0, y: 0 });
+        setPreview({ src: team[index]?.photo?.src ?? "", name: team[index]?.name ?? "", x: 0, y: 0 });
       },
       { rootMargin: "-34% 0px -50% 0px", threshold: [0, 0.2, 0.5, 0.8, 1] },
     );
     rows.forEach((row) => observer.observe(row));
     return () => observer.disconnect();
-  }, []);
+  }, [team]);
 
   useEffect(() => {
     const footer = footerRef.current;
@@ -423,7 +338,7 @@ export function AboutPage() {
     const size = Math.min(240, window.innerWidth * 0.28);
     const x = Math.min(Math.max(event.clientX + 24, 12), window.innerWidth - size - 12);
     const y = Math.min(Math.max(event.clientY + 22, 12), window.innerHeight - size - 12);
-    setPreview({ src: TEAM_PORTRAITS[index], name: TEAM[index][0], x, y });
+    setPreview({ src: team[index]?.photo?.src ?? "", name: team[index]?.name ?? "", x, y });
   };
   const hideRowPreview = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType !== "touch") setPreview(null);
@@ -435,19 +350,19 @@ export function AboutPage() {
         className={`header about-header${lightTransitioned ? " header--light" : ""}${menuOpen ? " header--menu-open" : ""}`}
       >
         <Link className="brand" href="/" aria-label="Crackwits home">
-          <img src="/crackwits-logo.png" alt="Crackwits — Works. Words. Wonders." />
+          <img src={header.logo?.src} alt={header.logo?.alt} />
           <img
             className="brand-emblem-mobile"
-            src="/crackwits-emblem-supplied.gif"
-            alt="Crackwits"
+            src={header.emblem?.src}
+            alt={header.emblem?.alt}
             onClick={() => {
               window.location.href = "/";
             }}
           />
         </Link>
         <div className="header-actions">
-          <Link className="header-cta" href="/briefus">
-            Work with us
+          <Link className="header-cta" href={header.ctaHref}>
+            {header.ctaLabel}
           </Link>
           <button
             className="menu-toggle"
@@ -465,27 +380,23 @@ export function AboutPage() {
       <MenuOverlay open={menuOpen} onClose={() => setMenuOpen(false)} />
 
       <section className="about-hero" aria-labelledby="about-title" data-header-theme="dark">
-        <h1 id="about-title" className="about-title" aria-label="Seamless solutions that connect vision and emotion.">
-          <span className="about-title-mask">
-            <span>Seamless solutions</span>
-          </span>
-          <span className="about-title-mask">
-            <span>that connect vision</span>
-          </span>
-          <span className="about-title-mask">
-            <span>and emotion.</span>
-          </span>
+        <h1 id="about-title" className="about-title" aria-label={data.titleLines.join(" ")}>
+          {data.titleLines.map((line) => (
+            <span key={line} className="about-title-mask">
+              <span>{line}</span>
+            </span>
+          ))}
         </h1>
         <div className="about-image-reveal">
           <img
             className="about-team-image about-team-image--desktop"
-            src="/about/crackwits-team.webp"
-            alt="The Crackwits team"
+            src={data.teamImageDesktop?.src}
+            alt={data.teamImageAlt}
           />
           <img
             className="about-team-image about-team-image--mobile"
-            src="/about/crackwits-team-mobile.webp"
-            alt="The Crackwits team"
+            src={data.teamImageMobile?.src}
+            alt={data.teamImageAlt}
           />
         </div>
       </section>
@@ -496,18 +407,18 @@ export function AboutPage() {
         aria-labelledby="about-story-title"
         data-header-theme="dark"
       >
-        <p className="about-story-eyebrow">About us</p>
+        <p className="about-story-eyebrow">{data.storyEyebrow}</p>
         <div id="about-story-title" className="about-story-main">
           <div className="about-story-line">
             <span className="split-rise">
-              {STORY_LINES.map((line, index) => (
+              {data.storyLines.map((line, index) => (
                 <Fragment key={index}>
                   {index > 0 && (
                     <>
                       <br className="about-story-desktop-break" />{" "}
                     </>
                   )}
-                  <SplitWords text={line} mask offset={lineOffsets(STORY_LINES)[index]} />
+                  <SplitWords text={line} mask offset={lineOffsets(data.storyLines)[index]} />
                 </Fragment>
               ))}
             </span>
@@ -518,14 +429,14 @@ export function AboutPage() {
               block per line) must not reach the individual word spans. */}
           <p className="about-story-line">
             <span className="split-fade">
-              {STORY_SUPPORT_LINES.map((line, index) => (
+              {data.storySupportLines.map((line, index) => (
                 <Fragment key={index}>
                   {index > 0 && (
                     <>
                       <br className="about-story-support-break" />{" "}
                     </>
                   )}
-                  <SplitWords text={line} offset={lineOffsets(STORY_SUPPORT_LINES)[index]} />
+                  <SplitWords text={line} offset={lineOffsets(data.storySupportLines)[index]} />
                 </Fragment>
               ))}
             </span>
@@ -538,12 +449,13 @@ export function AboutPage() {
           <div className="about-carousel-track">
             {[0, 1].map((setIndex) => (
               <div key={setIndex} className="about-carousel-set" aria-hidden={setIndex === 1}>
-                {CAROUSEL_IMAGES.map((image) => (
-                  <div key={`${setIndex}-${image}`} className="about-carousel-card">
-                    <img
-                      src={`/about/carousel/${image}`}
-                      alt={setIndex === 0 ? "Crackwits team moment" : ""}
-                      draggable="false"
+                {data.carousel.map((image, imageIndex) => (
+                  <div key={`${setIndex}-${imageIndex}`} className="about-carousel-card">
+                    <CmsImage
+                      image={image}
+                      alt={setIndex === 0 ? image.alt : ""}
+                      sizes="(max-width: 767px) 204px, 360px"
+                      draggable={false}
                     />
                   </div>
                 ))}
@@ -560,11 +472,11 @@ export function AboutPage() {
           <div className="about-statistics-inner">
             <div className="about-statistics-heading-mask is-visible">
               <h2 ref={statisticsHeadingRef} id="about-statistics-title">
-                Six years of building brands, launching ideas, and delivering measurable results.
+                {data.statsHeading}
               </h2>
             </div>
             <div className="about-statistics-grid">
-              {STATISTICS.map((stat, index) => (
+              {data.stats.map((stat, index) => (
                 <div key={stat.label} className="about-statistic" style={{ "--stat-i": index } as CSSProperties}>
                   <div className="about-statistic-value" role="img" aria-label={`${stat.value}${stat.suffix}`}>
                     <CountUp value={stat.value} start={statisticsVisible} delay={index * COUNT_STAGGER_MS} />
@@ -586,82 +498,44 @@ export function AboutPage() {
         >
           <div className="about-approach-header">
             <div className="about-approach-eyebrow-mask">
-              <p className="about-approach-eyebrow">Our approach</p>
+              <p className="about-approach-eyebrow">{data.approach.eyebrow}</p>
             </div>
             <div className="about-approach-heading-mask">
               <h2 id="about-approach-title">
-                <span>From Strategy to</span>
-                <span>Measurable Impact</span>
+                {data.approach.headingLines.map((line) => (
+                  <span key={line}>{line}</span>
+                ))}
               </h2>
             </div>
           </div>
           <div className="about-approach-grid">
-            <article className="about-approach-card about-approach-card--one">
-              <div className="about-approach-card-top">
-                <div className="about-approach-circles" aria-hidden="true">
-                  <span className="is-solid" />
-                  <span />
+            {data.approach.cards.map((card, cardIndex) => (
+              <article
+                key={cardIndex}
+                className={`about-approach-card about-approach-card--${APPROACH_CARD_CLASSES[cardIndex] ?? cardIndex}`}
+              >
+                <div className="about-approach-card-top">
+                  <div className="about-approach-circles" aria-hidden="true">
+                    {APPROACH_CIRCLES[cardIndex]?.map((solid, circleIndex) => (
+                      <span key={circleIndex} className={solid ? "is-solid" : undefined} />
+                    ))}
+                  </div>
+                  <p className="about-approach-number">{String(cardIndex + 1).padStart(2, "0")}</p>
                 </div>
-                <p className="about-approach-number">01</p>
-              </div>
-              <div className="about-approach-copy">
-                <h3>
-                  From Strategy
-                  <br />
-                  To Pixel
-                </h3>
-                <div className="about-approach-divider" />
-                <p className="about-approach-description">
-                  We begin with sharp thinking and a clear understanding of the brand, audience and ambition—turning
-                  strategy into distinctive, carefully crafted experiences.
-                </p>
-              </div>
-            </article>
-            <article className="about-approach-card about-approach-card--two">
-              <div className="about-approach-card-top">
-                <div className="about-approach-circles" aria-hidden="true">
-                  <span className="is-solid" />
-                  <span />
-                  <span className="is-solid" />
+                <div className="about-approach-copy">
+                  <h3>
+                    {card.titleLines.map((line, lineIndex) => (
+                      <Fragment key={lineIndex}>
+                        {lineIndex > 0 && <br />}
+                        {line}
+                      </Fragment>
+                    ))}
+                  </h3>
+                  <div className="about-approach-divider" />
+                  <p className="about-approach-description">{card.description}</p>
                 </div>
-                <p className="about-approach-number">02</p>
-              </div>
-              <div className="about-approach-copy">
-                <h3>
-                  Built to Challenge
-                  <br />
-                  Convention
-                </h3>
-                <div className="about-approach-divider" />
-                <p className="about-approach-description">
-                  We bring strategy, design, content and technology together to create ideas that move brands forward
-                  and perform consistently and meaningfully across every relevant touchpoint.
-                </p>
-              </div>
-            </article>
-            <article className="about-approach-card about-approach-card--three">
-              <div className="about-approach-card-top">
-                <div className="about-approach-circles" aria-hidden="true">
-                  <span className="is-solid" />
-                  <span className="is-solid" />
-                  <span className="is-solid" />
-                  <span />
-                </div>
-                <p className="about-approach-number">03</p>
-              </div>
-              <div className="about-approach-copy">
-                <h3>
-                  Designed to Deliver
-                  <br />
-                  Measurable Impact
-                </h3>
-                <div className="about-approach-divider" />
-                <p className="about-approach-description">
-                  Every execution is built with purpose—from brand expression and digital experiences to campaigns
-                  that strengthen relevance, performance and long-term growth.
-                </p>
-              </div>
-            </article>
+              </article>
+            ))}
           </div>
         </section>
 
@@ -673,44 +547,42 @@ export function AboutPage() {
           <div className="about-lead-team-top">
             <div className="about-lead-team-heading">
               <div className="about-lead-team-eyebrow-mask">
-                <p className="about-lead-team-eyebrow">Your lead team</p>
+                <p className="about-lead-team-eyebrow">{data.leadTeam.eyebrow}</p>
               </div>
               <div className="about-lead-team-title-mask">
                 <h2 id="about-lead-team-title">
-                  <span>Based in Kuwait</span>
-                  <span>Moving around world</span>
+                  {data.leadTeam.headingLines.map((line) => (
+                    <span key={line}>{line}</span>
+                  ))}
                 </h2>
               </div>
             </div>
             <div className="about-lead-team-portraits">
-              <article className="about-lead-person">
-                <div className="about-lead-portrait" onPointerEnter={handleLeadEnter} onPointerLeave={handleLeadLeave}>
-                  <img src={LEAD_PORTRAITS[0]} alt="Amr Chalak" />
-                </div>
-                <h3>AMR CHALAK</h3>
-                <p>CEO</p>
-              </article>
-              <article className="about-lead-person">
-                <div
-                  className="about-lead-portrait about-lead-portrait--carla"
-                  onPointerEnter={handleLeadEnter}
-                  onPointerLeave={handleLeadLeave}
-                >
-                  <img src={LEAD_PORTRAITS[1]} alt="Carla Gurunian" />
-                </div>
-                <h3>CARLA GURUNIAN</h3>
-                <p>General Manager</p>
-              </article>
+              {leads.map((lead, leadIndex) => (
+                <article key={lead.name} className="about-lead-person">
+                  <div
+                    className={`about-lead-portrait${leadIndex === 1 ? " about-lead-portrait--carla" : ""}`}
+                    onPointerEnter={handleLeadEnter}
+                    onPointerLeave={handleLeadLeave}
+                  >
+                    <CmsImage image={lead.photo} alt={lead.name} sizes="(max-width: 767px) 100vw, 419px" />
+                  </div>
+                  <h3>{lead.name.toUpperCase()}</h3>
+                  <p>{lead.role}</p>
+                </article>
+              ))}
             </div>
           </div>
 
           <div className="about-lead-team-table" role="table" aria-label="Crackwits team">
             <div className="about-lead-team-row about-lead-team-row--header" role="row">
-              <span role="columnheader">Team Member</span>
-              <span role="columnheader">Role</span>
-              <span role="columnheader">Notable</span>
+              {data.leadTeam.tableColumns.map((column) => (
+                <span key={column} role="columnheader">
+                  {column}
+                </span>
+              ))}
             </div>
-            {TEAM.map(([name, role, notable], index) => (
+            {team.map(({ name, role, nickname: notable }, index) => (
               <div
                 key={name}
                 className="about-lead-team-row"
@@ -727,11 +599,11 @@ export function AboutPage() {
           </div>
 
           <div className="about-lead-team-mobile-list" aria-label="Crackwits team members">
-            {TEAM.map(([name, role, notable], index) => (
+            {team.map(({ name, role, nickname: notable, photo }) => (
               <div
                 key={name}
                 className="about-lead-team-mobile-row"
-                onClick={() => setPreview({ src: TEAM_PORTRAITS[index], name, x: 0, y: 0 })}
+                onClick={() => setPreview({ src: photo?.src ?? "", name, x: 0, y: 0 })}
               >
                 <h3>{name}</h3>
                 <p>{role}</p>
@@ -755,39 +627,38 @@ export function AboutPage() {
         >
           <div className="about-commitment-copy">
             <div className="about-commitment-eyebrow-mask">
-              <p className="about-commitment-eyebrow">Commitment</p>
+              <p className="about-commitment-eyebrow">{commitment.eyebrow}</p>
             </div>
-            <h2 id="about-commitment-title" className="commitment-heading split-rise" aria-label={COMMITMENT_TEXT}>
-              {COMMITMENT_LINES_DESKTOP.map((line, index) => (
+            <h2 id="about-commitment-title" className="commitment-heading split-rise" aria-label={commitment.text}>
+              {commitment.desktopLines.map((line, index) => (
                 <CommitmentLine
                   key={line}
                   line={line}
-                  offset={lineOffsets(COMMITMENT_LINES_DESKTOP)[index]}
+                  offset={lineOffsets(commitment.desktopLines)[index]}
                   variant="desktop"
                 />
               ))}
-              {COMMITMENT_LINES_MOBILE.map((line, index) => (
+              {commitment.mobileLines.map((line, index) => (
                 <CommitmentLine
                   key={line}
                   line={line}
-                  offset={lineOffsets(COMMITMENT_LINES_MOBILE)[index]}
+                  offset={lineOffsets(commitment.mobileLines)[index]}
                   variant="mobile"
                 />
               ))}
             </h2>
             <p className="about-commitment-support">
-              We partner closely with our clients to transform ideas into impactful solutions that connect with
-              audiences, strengthen brands, and deliver lasting value.
+              {commitment.support}
             </p>
-            <Link className="about-commitment-cta" href="/briefus">
-              Get in touch
+            <Link className="about-commitment-cta" href={commitment.ctaHref}>
+              {commitment.ctaLabel}
             </Link>
           </div>
           <figure className="about-commitment-visual">
             <img
               className="commitment-image"
-              src="/about/commitment/A19.webp"
-              alt="The Crackwits team sharing a creative moment around a worktable"
+              src={commitment.image?.src}
+              alt={commitment.image?.alt}
             />
           </figure>
         </section>

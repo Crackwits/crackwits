@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { BrandTokens } from "@/content/types";
+import type { BrandTokens } from "@/lib/cms/types";
 
 /** Hex colour + alpha (0–1) → 8-digit hex. */
 function alpha(hex: string, a: number) {

@@ -2,135 +2,16 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { CmsImage } from "@/components/CmsImage";
+import { useSiteChrome } from "@/components/SiteChrome";
 import { SiteFooter } from "@/components/SiteFooter";
+import { MenuOverlay } from "@/components/SiteHeader";
 import { SplitWords } from "@/components/SplitWords";
+import type { HomeData } from "@/lib/cms/types";
 import { isEntryPageView } from "@/lib/siteSession";
 import { onThemeLine } from "@/lib/themeLine";
 import { navigateWithViewTransition } from "@/lib/viewTransitionNav";
-
-const GREETINGS = ["Hello", "مرحباً", "Bonjour", "Hola", "Ciao", "Hallo", "Olá", "你好", "こんにちは", "হ্যালো"];
-
-const MENU_SOCIALS = [
-  ["#facebook", "Facebook", "IconWrapper.png"],
-  ["#instagram", "Instagram", "IconWrapper-1.png"],
-  ["#x", "X", "IconWrapper-2.png"],
-  ["#behance", "Behance", "IconWrapper-3.png"],
-  ["#linkedin", "LinkedIn", "IconWrapper-4.png"],
-  ["#dribbble", "Dribbble", "IconWrapper-5.png"],
-] as const;
-
-/** [original image key, BRANDS slug, name, category] */
-const SELECTED_WORK = [
-  ["rawbank", "rawbank", "RAWBANK", "FINANCE"],
-  ["milkman", "mylk-maam", "MYLK MA’AM", "F&B"],
-  ["coya", "coya", "COYA", "F&B"],
-  ["trs-polymers", "trs-polymers", "TRS POLYMERS", "INDUSTRIAL"],
-] as const;
-
-/** Image cross-faded in on hover, per selected-work image key. */
-const SELECTED_WORK_HOVER: Partial<Record<(typeof SELECTED_WORK)[number][0], string>> = {
-  rawbank: "/selected-work/rawbank-hover.webp",
-  milkman: "/selected-work/mylk-maam-hover.webp",
-  coya: "/selected-work/coya.webp",
-  "trs-polymers": "/selected-work/trs-polymers-hover.webp",
-};
-
-const SERVICES = [
-  ["01", "Strategic Foundations", "/services/hpservices1.mp4", ["360 Communication", "Brand Position", "Marketing Consultancy"]],
-  ["02", "Brand Identity & Campaigns", "/services/hpservices2.mp4", ["Dynamic Branding", "Holistic Campaign", "Creative Direction"]],
-  ["03", "Digital Products & Platforms", "/services/hpservices3.mp4", ["UX UI Design", "Web & App Development", "AI Services"]],
-  ["04", "Visibility & Performance", "/services/hpservices1.mp4", ["Digital Media", "SEO & SEM", "Social Media"]],
-  ["05", "Production & Experiences", "/services/hpservices2.mp4", ["Tactful Content", "Event Journeys", "Brand Activations"]],
-] as const;
-
-const SERVICE_PREVIEW_VIDEOS = [
-  "/services/hpservices1.mp4",
-  "/services/hpservices2.mp4",
-  "/services/hpservices3.mp4",
-  "/services/hpservices1.mp4",
-  "/services/hpservices2.mp4",
-];
-
-/** [SVG in /public/partners, brand name, width, height]: the size each logo was designed at. */
-const PARTNER_LOGOS = [
-  ["bei", "Bei", 160, 64],
-  ["ashas", "Asha’s", 206, 64],
-  ["kcamp", "KCamp", 208, 57],
-  ["ventri", "Ventri Group", 178, 46],
-  ["homey-ways", "Homey Ways", 185, 50],
-  ["twig", "Twig", 176, 46],
-  ["illicocash", "illicocash", 258, 54],
-  ["rawbank", "Rawbank", 264, 64],
-  ["mylk-maam", "Mylk Ma’am", 227, 80],
-  ["kidzania", "KidZania", 257, 52],
-  ["cheesecake-factory", "The Cheesecake Factory", 386, 60],
-  ["special-events", "Special Events", 395, 44],
-  ["sunrise-waterpark", "Sunrise Waterpark", 240, 56],
-  ["buildoser", "Buildöser", 251, 44],
-  ["tekzone", "Tekzone", 243, 54],
-  ["pf-changs", "P.F. Chang’s", 290, 46],
-  ["ovo", "OVO", 194, 54],
-  ["cubix", "Cubix", 129, 76],
-  ["dean-deluca", "Dean & DeLuca", 279, 48],
-  ["altojjar", "Altojjar", 128, 72],
-  ["quest", "Quest", 115, 72],
-  ["fondation-rawji", "Fondation Rawji", 130, 70],
-  ["pointe-anglaise", "Pointe Anglaise", 212, 66],
-  ["pizza-express", "Pizza Express", 180, 76],
-  ["coya", "COYA", 132, 88],
-  ["chanca", "Chanca by COYA", 137, 88],
-  ["edo", "EDO", 111, 102],
-  ["lillajar", "Lillajar", 179, 56],
-  ["trs-polymers", "TRS Polymers", 78, 60],
-  ["britam-arabia", "Britam Arabia", 88, 59],
-  ["965smile", "965 Smile", 163, 55],
-] as const;
-
-/** On mobile the logos are split across two rows running in opposite directions. */
-const PARTNER_ROWS_MOBILE = [
-  PARTNER_LOGOS.slice(0, Math.ceil(PARTNER_LOGOS.length / 2)),
-  PARTNER_LOGOS.slice(Math.ceil(PARTNER_LOGOS.length / 2)),
-];
-
-const TESTIMONIALS = [
-  {
-    quote:
-      "Working with Crackwits team is always a pleasure. The dedication and time they put to bring forth the best for the brand makes me feel like they truly believe and only want genuinely the best for it. It’s always a humbling and uplifting feeling. They never miss a chance to compliment and uplift what I bring forth.",
-    name: "Dalal Beidoun",
-    role: "Founder at MYLK MA'AM",
-  },
-  {
-    quote:
-      "We partnered with CRACKWITS to devise our online brand from our 60 year heritage company. They implemented their strategic approach onto the branding, website and mobile app. The team handled the work with creativity, flexibility and effectiveness. They provided ongoing support all around. We are delighted with the finesse of the final outcome.",
-    name: "Jamil Z. Beidoun",
-    role: "CEO at BEI",
-  },
-  {
-    quote:
-      "Crackwits listened to everything we needed and wanted in an all-new website and did a great job with delivering it. Even when we re-branded in the midst of the website creation process, the team did not fail to apply our new look and feel on the platform. We couldn’t be happier!",
-    name: "Sarah Alawadhi",
-    role: "Marketing Manager at ASHA'S",
-  },
-  {
-    quote:
-      "The big idea is so on point that I myself could not have put it this way. Thank you. As for the branding, I’m glad you were able to revamp it in such a minimal approach, where you kept the true identity of the brand, yet infused the trendiness of the modern day. I’m very happy with all the collaterals that were developed as they tap into the brand’s essence in a refreshed appeal.",
-    name: "Christian Boustany",
-    role: "Founder at EDO",
-  },
-  {
-    quote:
-      "Grateful for the creativity deployed by the Crackwits team in working with the Fondation Rawji in crafting branding materials and a website that reflected the Foundation’s mission, vision, and values. We appreciated the team’s adaptability in channeling feedback into their work, delivering a final product that gave us the tools to launch our brand and website with full force.",
-    name: "Dahlia Rawji",
-    role: "Strategic Advisor at FONDATION RAWJI",
-  },
-  {
-    quote:
-      "I recently had the pleasure of working with the team at Crackwits to design my website. From start to finish, the process was smooth and efficient. The team was incredibly knowledgeable and helpful in guiding me through the process. They were able to take my vision and turn it into a reality. The end result was a website that was modern, professional, and exactly what I wanted. I would highly recommend Crackwits to anyone looking for a website design team that is reliable, creative, and efficient.",
-    name: "Tamara Qaddoumi",
-    role: "Founder at THE TALKING BIRDY",
-  },
-];
 
 type CardAnimation = { frame: number; collapsedHeight: number; expandedHeight: number };
 
@@ -152,8 +33,13 @@ function easeOutExpoLike(progress: number) {
   return 3 * inv * inv * t + 3 * inv * t * t + t * t * t;
 }
 
-export function HomePage() {
+export function HomePage({ data }: { data: HomeData }) {
   const router = useRouter();
+  const { header } = useSiteChrome();
+  const partnerRowsMobile = useMemo(() => {
+    const half = Math.ceil(data.partners.items.length / 2);
+    return [data.partners.items.slice(0, half), data.partners.items.slice(half)];
+  }, [data.partners.items]);
   // The "hello" loader only plays when the site is opened on the homepage;
   // arriving here from another page skips it (the page transition covers it).
   const [skipLoader] = useState(() => typeof window !== "undefined" && !isEntryPageView());
@@ -591,7 +477,7 @@ export function HomePage() {
     <main className={loaded ? "site is-loaded" : "site"}>
       <div className="loader" aria-hidden={loaded}>
         <div className="loader-greeting" aria-hidden="true">
-          {GREETINGS.map((word, index) => (
+          {data.greetings.map((word, index) => (
             <div
               key={word}
               className={`loader-word${index === greetingIndex ? " is-active" : ""}${index === greetingIndex - 1 ? " is-leaving" : ""}`}
@@ -614,19 +500,21 @@ export function HomePage() {
         className={`header${headerCompact ? " header--compact" : ""}${headerTheme === "light" ? " header--light" : ""}${menuOpen ? " header--menu-open" : ""}`}
       >
         <Link className="brand" href="/" aria-label="Crackwits home">
-          <img src="/crackwits-logo.png" alt="Crackwits — Works. Words. Wonders." />
-          <img
-            className="brand-emblem-mobile"
-            src="/crackwits-emblem-supplied.gif"
-            alt="Crackwits"
-            onClick={() => {
-              window.location.href = "/";
-            }}
-          />
+          {header.logo && <img src={header.logo.src} alt={header.logo.alt} />}
+          {header.emblem && (
+            <img
+              className="brand-emblem-mobile"
+              src={header.emblem.src}
+              alt={header.emblem.alt}
+              onClick={() => {
+                window.location.href = "/";
+              }}
+            />
+          )}
         </Link>
         <div className="header-actions">
-          <a className="header-cta" href="/briefus">
-            Work with us
+          <a className="header-cta" href={header.ctaHref}>
+            {header.ctaLabel}
           </a>
           <button
             className="menu-toggle"
@@ -641,72 +529,23 @@ export function HomePage() {
           </button>
         </div>
       </header>
-      <div id="site-menu" className={`menu-overlay${menuOpen ? " is-open" : ""}`} aria-hidden={!menuOpen}>
-        <div className="menu-overlay-inner">
-          <button className="menu-overlay-close" type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)}>
-            <span />
-            <span />
-          </button>
-          <div className="menu-left">
-            <div className="menu-emblem" aria-hidden="true">
-              <img src="/crackwits-emblem-supplied.gif" alt="" />
-            </div>
-            <div className="menu-socials" aria-label="Social links">
-              {MENU_SOCIALS.map(([href, label, icon]) => (
-                <a key={href} className="menu-social-link" href={href} aria-label={label}>
-                  <img src={`/menu-social/${icon}`} alt="" />
-                </a>
-              ))}
-            </div>
-          </div>
-          <nav className="menu-nav" aria-label="Menu navigation">
-            <Link href="/work" onClick={() => setMenuOpen(false)}>
-              <span>Work</span>
-            </Link>
-            <Link href="/services" onClick={() => setMenuOpen(false)}>
-              <span>Services</span>
-            </Link>
-            <Link href="/about" onClick={() => setMenuOpen(false)}>
-              <span>About</span>
-            </Link>
-            <Link href="/insights" onClick={() => setMenuOpen(false)}>
-              <span>Insights</span>
-            </Link>
-            <a href="/briefus" onClick={() => setMenuOpen(false)}>
-              <span>Contact</span>
-            </a>
-          </nav>
-          <div className="menu-bottom">
-            <a className="menu-bottom-left" href="mailto:hello@crackwits.com">
-              hello@crackwits.com
-            </a>
-            <div className="menu-bottom-right">
-              <a href="#privacy">Privacy</a>
-              <a href="#cookies" className="menu-bottom-cookies">
-                Cookies Policy
-              </a>
-              <a href="#terms">Terms</a>
-            </div>
-          </div>
-        </div>
-      </div>
+      <MenuOverlay open={menuOpen} onClose={() => setMenuOpen(false)} />
       <section className="hero" id="top" data-header-theme="dark">
         <div className="headline-clip">
           <h1 className="hero-title">
-            <span>Built to challenge</span>
-            <span>convention. Designed</span>
-            <span>to elevate brands.</span>
+            {data.heroDesktop.map((line) => (
+              <span key={line}>{line}</span>
+            ))}
           </h1>
-          <h1 className="hero-title-mobile" aria-label="Built to challenge convention. Designed to elevate brands.">
-            <span>Built to challenge</span>
-            <span>convention.</span>
-            <span>Designed to</span>
-            <span>elevate brands.</span>
+          <h1 className="hero-title-mobile" aria-label={data.heroMobile.join(" ")}>
+            {data.heroMobile.map((line) => (
+              <span key={line}>{line}</span>
+            ))}
           </h1>
         </div>
         <div className="showreel">
           <video
-            src="/crackwits-showreel.mp4"
+            src={data.showreel}
             autoPlay
             loop
             muted
@@ -719,18 +558,18 @@ export function HomePage() {
       <section
         ref={sinceRef}
         className={`since-section${sinceVisible ? " is-visible" : ""}${transitioned ? " is-transitioned" : ""}`}
-        aria-label="SINCE 2020"
+        aria-label={data.since.eyebrow}
         data-header-theme={transitioned ? "light" : "dark"}
       >
-        <p className="since-intro-eyebrow">SINCE 2020</p>
+        <p className="since-intro-eyebrow">{data.since.eyebrow}</p>
         <h2 className="since-intro-title">
           <SplitWords
-            text="CRACKWITS is a digital-first creative agency built for brands that demand clarity, strategy, distinction, and momentum."
+            text={data.since.title}
             mask
           />
         </h2>
         <p className="since-intro-copy">
-          <SplitWords text="From identity systems to digital ecosystems, every solution is designed to strengthen presence, sharpen positioning, support sustainable growth, scale and stand apart." />
+          <SplitWords text={data.since.copy} />
         </p>
       </section>
       <section
@@ -741,10 +580,11 @@ export function HomePage() {
       >
         <div className="selected-work-container">
           <div className="selected-work-intro">
-            <p className="selected-work-eyebrow">Selected work</p>
+            <p className="selected-work-eyebrow">{data.selectedWork.eyebrow}</p>
             <h2 id="selected-work-title">
-              <span>Prominent Executions</span>
-              <span>of a Cohesive Force</span>
+              {data.selectedWork.titleLines.map((line) => (
+                <span key={line}>{line}</span>
+              ))}
             </h2>
           </div>
           <div
@@ -757,40 +597,34 @@ export function HomePage() {
             onPointerMove={trackCursor}
             onPointerLeave={() => setCursorVisible(false)}
           >
-            {SELECTED_WORK.map(([imageKey, slug, name, category]) => {
-              const href = `/work/${slug}`;
+            {data.selectedWork.items.map((item) => {
+              const href = `/work/${item.slug}`;
               return (
                 <a
-                  key={slug}
+                  key={item.slug}
                   className="selected-card"
                   href={href}
                   onClick={(event) => navigateWithViewTransition(event, href, (to) => router.push(to))}
                 >
-                  <div
-                    className={`selected-card-image${SELECTED_WORK_HOVER[imageKey] ? " selected-card-image--hover" : ""}`}
-                  >
-                    <img
-                      className={imageKey === "coya" ? "selected-card-image-default" : ""}
-                      src={
-                        imageKey === "coya"
-                          ? "/selected-work/coya-thumbnail.webp"
-                          : imageKey === "milkman"
-                            ? "/work/milkman.webp"
-                            : `/selected-work/${imageKey}.webp`
-                      }
-                      alt={`${name} project`}
+                  <div className={`selected-card-image${item.hover ? " selected-card-image--hover" : ""}`}>
+                    <CmsImage
+                      className={item.defaultImageClass ? "selected-card-image-default" : ""}
+                      image={item.image}
+                      alt={`${item.name} project`}
+                      sizes="(max-width: 767px) 100vw, 50vw"
                     />
-                    {SELECTED_WORK_HOVER[imageKey] && (
-                      <img
+                    {item.hover && (
+                      <CmsImage
                         className="selected-card-image-hover"
-                        src={SELECTED_WORK_HOVER[imageKey]}
+                        image={item.hover}
                         alt=""
                         aria-hidden="true"
+                        sizes="(max-width: 767px) 100vw, 50vw"
                       />
                     )}
                   </div>
-                  <p className="selected-card-category">{category}</p>
-                  <h3>{name}</h3>
+                  <p className="selected-card-category">{item.category}</p>
+                  <h3>{item.name}</h3>
                 </a>
               );
             })}
@@ -804,18 +638,18 @@ export function HomePage() {
         onPointerLeave={() => setActiveService(null)}
         data-header-theme="light"
       >
-        <p className="services-eyebrow">Services</p>
+        <p className="services-eyebrow">{data.services.eyebrow}</p>
         <div className="services-heading-clip">
           <h2>
-            <span className="services-heading-line">For Brands That</span>
+            <span className="services-heading-line">{data.services.headingLines[0]}</span>
             <span className="services-mobile-break">
               <br />
             </span>{" "}
-            <span className="services-heading-line">Expect More</span>
+            <span className="services-heading-line">{data.services.headingLines[1]}</span>
           </h2>
         </div>
         <div className="services-list">
-          {SERVICES.map(([number, title, video, details], index) => (
+          {data.services.items.map(({ number, title, video, tags: details }, index) => (
             <div
               key={number}
               ref={(el) => {
@@ -856,7 +690,7 @@ export function HomePage() {
               muted
               loop
               playsInline
-              src={activeService === null ? "/services/hpservices1.mp4" : SERVICE_PREVIEW_VIDEOS[activeService]}
+              src={activeService === null ? data.services.items[0].video : data.services.items[activeService].video}
             />
           </div>
         </div>
@@ -867,17 +701,17 @@ export function HomePage() {
         aria-labelledby="partners-title"
         data-header-theme="light"
       >
-        <p className="partners-eyebrow">Partners</p>
+        <p className="partners-eyebrow">{data.partners.eyebrow}</p>
         <div className="partners-heading-clip">
-          <h2 id="partners-title">Forwarding Ambitious Brands</h2>
+          <h2 id="partners-title">{data.partners.heading}</h2>
         </div>
         <div className="partners-carousel" aria-label="Our partners">
           <div className="partners-track partners-track--desktop">
             {[0, 1].map((copy) =>
-              PARTNER_LOGOS.map(([logo, name, width, height]) => (
+              data.partners.items.map(({ logo, name, width, height }) => (
                 <div key={`${copy}-${logo}`} className="partner-logo">
                   <img
-                    src={`/partners/${logo}.svg`}
+                    src={logo}
                     alt={copy === 0 ? name : ""}
                     width={width}
                     height={height}
@@ -887,17 +721,17 @@ export function HomePage() {
               )),
             )}
           </div>
-          {PARTNER_ROWS_MOBILE.map((row, rowIndex) => (
+          {partnerRowsMobile.map((row, rowIndex) => (
             <div
               key={rowIndex}
               className={`partners-track partners-track--mobile${rowIndex === 1 ? " partners-track--mobile-second" : ""}`}
               aria-hidden="true"
             >
               {[0, 1].map((copy) =>
-                row.map(([logo, , width, height]) => (
+                row.map(({ logo, width, height }) => (
                   <div key={`mobile-${copy}-${logo}`} className="partner-logo">
                     <img
-                      src={`/partners/${logo}.svg`}
+                      src={logo}
                       alt=""
                       width={width}
                       height={height}
@@ -916,12 +750,15 @@ export function HomePage() {
         aria-labelledby="testimonials-title"
         data-header-theme="light"
       >
-        <p className="testimonials-eyebrow">Testimonials</p>
+        <p className="testimonials-eyebrow">{data.testimonials.eyebrow}</p>
         <div className="testimonials-heading-clip">
           <h2 id="testimonials-title">
-            Words from the People
-            <br />
-            We’ve Worked With
+            {data.testimonials.headingLines.map((line, lineIndex) => (
+              <Fragment key={line}>
+                {lineIndex > 0 && <br />}
+                {line}
+              </Fragment>
+            ))}
           </h2>
         </div>
         <div
@@ -939,7 +776,7 @@ export function HomePage() {
           onPointerUp={onTrackPointerEnd}
           onPointerCancel={onTrackPointerEnd}
         >
-          {TESTIMONIALS.map((testimonial, index) => (
+          {data.testimonials.items.map((testimonial, index) => (
             <article
               key={testimonial.name}
               ref={(el) => {

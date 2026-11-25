@@ -100,11 +100,12 @@ async function upsert<C extends 'case-studies' | 'pages' | 'legal-pages' | 'insi
 async function caseMedia(media: LegacyMedia, upload: Upload) {
   switch (media.kind) {
     case 'image':
-      return { blockType: 'image' as const, image: await upload(media.src, media.alt), ai: Boolean(media.ai) }
+      return { blockType: 'image' as const, image: await upload(media.src, media.alt), alt: media.alt, ai: Boolean(media.ai) }
     case 'browser':
       return {
         blockType: 'browser' as const,
         image: await upload(media.src, media.alt),
+        alt: media.alt,
         url: media.url,
         nav: lines(media.nav),
         headline: media.headline,
@@ -115,6 +116,7 @@ async function caseMedia(media: LegacyMedia, upload: Upload) {
       return {
         blockType: 'phone' as const,
         image: await upload(media.src, media.alt),
+        alt: media.alt,
         handle: media.handle,
         caption: media.caption,
         ai: Boolean(media.ai),

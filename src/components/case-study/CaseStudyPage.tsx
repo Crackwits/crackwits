@@ -5,13 +5,11 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import type { CaseStudy, Section, Stat } from "@/content/types";
+import type { CaseSection as Section, CaseStudyData, Stat } from "@/lib/cms/types";
 import { useInView } from "@/lib/useInView";
 import { navigateWithViewTransition } from "@/lib/viewTransitionNav";
 import { BrandBoard } from "./BrandBoard";
 import { MediaView } from "./MediaView";
-
-export type MoreWorkCard = { slug: string; name: string; category: string; thumbnail: string };
 
 const SHOW_DRAFT_MARKERS = process.env.NEXT_PUBLIC_HIDE_DRAFT_MARKERS !== "1";
 
@@ -50,7 +48,8 @@ const LAYOUT_CLASSES = {
   },
 } as const;
 
-export function CaseStudyPage({ study, more }: { study: CaseStudy; more: MoreWorkCard[] }) {
+export function CaseStudyPage({ study }: { study: CaseStudyData }) {
+  const more = study.more;
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [heroVisible, setHeroVisible] = useState(false);
@@ -91,7 +90,7 @@ export function CaseStudyPage({ study, more }: { study: CaseStudy; more: MoreWor
             <span>{study.subtitle}</span>
           </p>
           <div className="cs-case-image">
-            <img src={study.cover.src} alt={study.cover.alt} />
+            {study.cover.image ? <img src={study.cover.image.src} alt={study.cover.image.alt} /> : null}
             {SHOW_DRAFT_MARKERS && study.cover.ai ? <AiTag /> : null}
           </div>
         </div>
@@ -122,7 +121,9 @@ export function CaseStudyPage({ study, more }: { study: CaseStudy; more: MoreWor
         <Stats stats={study.stats} />
         <div className="cs-brand-system">
           {study.brandBoard.kind === "image" ? (
-            <img src={study.brandBoard.src} alt={study.brandBoard.alt} />
+            study.brandBoard.image ? (
+              <img src={study.brandBoard.image.src} alt={study.brandBoard.image.alt} />
+            ) : null
           ) : (
             <BrandBoard name={study.name} tokens={study.brandBoard.tokens} images={study.brandBoard.images} />
           )}
@@ -171,7 +172,7 @@ export function CaseStudyPage({ study, more }: { study: CaseStudy; more: MoreWor
                 onClick={(event) => navigateWithViewTransition(event, `/work/${card.slug}`, router.push)}
               >
                 <div className="cs-more-work-image">
-                  <img src={card.thumbnail} alt={`${card.name} project`} />
+                  {card.thumbnail ? <img src={card.thumbnail.src} alt={`${card.name} project`} /> : null}
                 </div>
                 <p className="cs-more-work-category">{card.category}</p>
                 <h3>{card.name}</h3>
@@ -192,7 +193,7 @@ export function CaseStudyPage({ study, more }: { study: CaseStudy; more: MoreWor
   );
 }
 
-function CaseSection({ section, id, study }: { section: Section; id: string; study: CaseStudy }) {
+function CaseSection({ section, id, study }: { section: Section; id: string; study: CaseStudyData }) {
   const [ref, visible] = useInView<HTMLElement>(0.2);
   const cls = LAYOUT_CLASSES[section.layout];
   const [first, second] = section.title;

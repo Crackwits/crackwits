@@ -1,64 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { CmsImage } from "@/components/CmsImage";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SplitWords } from "@/components/SplitWords";
-
-const SERVICES = [
-  {
-    title: "Strategic Foundations",
-    description:
-      "The concise groundwork for a constructive implementation. With collective findings and selective insights, we fuel brands with data-driven strategies that turn a sharp vision into a solid success.",
-    tags: ["360 Communication", "Brand Position", "Marketing Consultancy"],
-    media: "/services/hpservices1.mp4",
-  },
-  {
-    title: "Brand Identity & Campaigns",
-    description:
-      "Expressive. Impressive. Immersive experience. How a brand looks, sounds, and shows up is what shapes its identity, reflects its creativity, and delivers its offerings across digital and physical touch-points.",
-    tags: ["Dynamic Branding", "Holistic Campaign", "Creative Direction"],
-    media: "/services/hpservices2.mp4",
-  },
-  {
-    title: "Digital Products & Platforms",
-    description:
-      "This is where functionality meets finesse. Interfaces that guide, engage, inspire and captivate; with user behaviour at the core, we enable hubs that are intuitive, scalable and future-ready.",
-    tags: ["UX UI Design", "Web & App Development", "AI Services"],
-    media: "/services/hpservices3.mp4",
-  },
-  {
-    title: "Visibility & Performance",
-    description:
-      "Clicks amidst the clutter. Conversions within the chaos. Driven by the focus on reach, discoverability, and measurable outcomes, to strengthen visibility and improve performance across the digital ecosystem.",
-    tags: ["Digital Media", "SEO & SEM", "Social Media"],
-    media: "/services/hpservices1.mp4",
-  },
-  {
-    title: "Production & Experiences",
-    description:
-      "Concise groundwork for a constructive implementation. This service area transforms concepts into tangible brand moments through experiential work designed to engage audiences from screens to spaces, formats, magic and beyond.",
-    tags: ["Tactful Content", "Event Journeys", "Brand Activations"],
-    media: "/services/hpservices2.mp4",
-  },
-];
-
-const INDUSTRIES = [
-  ["Retail", "/industries/retail.webp"],
-  ["Finance", "/industries/finance.jpg"],
-  ["Healthcare", "/industries/healthcare.jpg"],
-  ["Technology", "/industries/technology.webp"],
-  ["E-commerce", "/industries/ecommerce.jpg"],
-  ["Beauty & Wellness", "/industries/beauty-wellness.jpg"],
-  ["Manufacturing", "/industries/manufacturing.webp"],
-  ["Hospitality", "/industries/hospitality.webp"],
-  ["Education", "/industries/education.jpg"],
-  ["F&B", "/industries/fnb.webp"],
-] as const;
+import type { ServicesPageData } from "@/lib/cms/types";
 
 const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export function ServicesPage() {
+export function ServicesPage({ data }: { data: ServicesPageData }) {
+  const { services, industries } = data;
   const [menuOpen, setMenuOpen] = useState(false);
   const [heroVisible, setHeroVisible] = useState(false);
   const [industriesVisible, setIndustriesVisible] = useState(false);
@@ -75,7 +27,7 @@ export function ServicesPage() {
     if (!articles.length) return;
     if (prefersReducedMotion()) {
       setHeroVisible(true);
-      setVisibleServices(new Set(SERVICES.map((_, index) => index)));
+      setVisibleServices(new Set(services.map((_, index) => index)));
       return;
     }
     const observer = new IntersectionObserver(
@@ -170,7 +122,7 @@ export function ServicesPage() {
     return () => observer.disconnect();
   }, []);
 
-  const [activeName, activeImage] = INDUSTRIES[activeIndustry];
+  const active = industries[activeIndustry];
 
   return (
     <main className="site is-loaded services-page">
@@ -183,13 +135,13 @@ export function ServicesPage() {
       >
         <div className="services-page-intro">
           <h1 id="services-page-title">
-            <span>We turn raw ideas into</span>
-            <span>products that work, grow</span>
-            <span>and deliver value to users.</span>
+            {data.titleLines.map((line) => (
+              <span key={line}>{line}</span>
+            ))}
           </h1>
         </div>
         <div className="services-page-feature-list">
-          {SERVICES.map((service, index) => (
+          {services.map((service, index) => (
             <article
               key={service.title}
               ref={(el) => {
@@ -213,7 +165,7 @@ export function ServicesPage() {
                   ))}
                 </div>
                 <div className="services-page-video">
-                  <video autoPlay muted loop playsInline preload="metadata" src={service.media} />
+                  <video autoPlay muted loop playsInline preload="metadata" src={service.video} />
                 </div>
               </div>
             </article>
@@ -229,20 +181,23 @@ export function ServicesPage() {
       >
         <div className="services-industries-inner">
           <p className="services-industries-eyebrow" id="services-industries-title">
-            Industries We Like to Work In
+            {data.industriesHeading}
           </p>
           <div className="services-industries-interaction">
             <div className="services-industries-image-stage" aria-live="polite">
-              <img
-                key={activeImage}
-                className="services-industry-stage-image is-active"
-                src={activeImage}
-                alt={`${activeName} industry`}
-                style={{ transform: `translateY(${activeIndustry * 8}px)` }}
-              />
+              {active && (
+                <CmsImage
+                  key={active.image?.src ?? active.name}
+                  className="services-industry-stage-image is-active"
+                  image={active.image}
+                  alt={`${active.name} industry`}
+                  sizes="(max-width: 767px) 100vw, 40vw"
+                  style={{ transform: `translateY(${activeIndustry * 8}px)` }}
+                />
+              )}
             </div>
             <div className="services-industries-list" role="list">
-              {INDUSTRIES.map(([name], index) => (
+              {industries.map(({ name }, index) => (
                 <button
                   key={name}
                   type="button"

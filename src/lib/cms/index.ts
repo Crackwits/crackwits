@@ -123,12 +123,15 @@ const toCard = (study: CaseStudy): WorkCard => ({
   hover: toImg(study.hoverImage),
 })
 
+const withAlt = (image: ReturnType<typeof toImg>, alt?: string | null): ReturnType<typeof toImg> =>
+  image && alt ? { ...image, alt } : image
+
 const toCaseMedia = (block: NonNullable<NonNullable<CaseStudy['sections']>[number]['media']>[number]): CaseMedia => {
   switch (block.blockType) {
     case 'browser':
       return {
         kind: 'browser',
-        image: toImg(block.image),
+        image: withAlt(toImg(block.image), block.alt),
         url: block.url,
         nav: texts(block.nav),
         headline: block.headline,
@@ -136,11 +139,11 @@ const toCaseMedia = (block: NonNullable<NonNullable<CaseStudy['sections']>[numbe
         ai: Boolean(block.ai),
       }
     case 'phone':
-      return { kind: 'phone', image: toImg(block.image), handle: block.handle, caption: block.caption, ai: Boolean(block.ai) }
+      return { kind: 'phone', image: withAlt(toImg(block.image), block.alt), handle: block.handle, caption: block.caption, ai: Boolean(block.ai) }
     case 'poster':
       return { kind: 'poster', alt: block.alt, line: block.line }
     default:
-      return { kind: 'image', image: toImg(block.image), ai: Boolean(block.ai) }
+      return { kind: 'image', image: withAlt(toImg(block.image), block.alt), ai: Boolean(block.ai) }
   }
 }
 
@@ -228,7 +231,18 @@ export const getWorkCards = (): Promise<WorkCard[]> =>
     return result.docs.map((doc) => toCard(doc as CaseStudy))
   })
 
-export const getCaseStudySlugs = async (): Promise<string[]> => (await getWorkCards()).map((card) => card.slug)
+/** Published slugs for `generateStaticParams`, which runs outside a request (no Draft Mode). */
+const publishedSlugs = (collection: 'case-studies' | 'pages', key: string): Promise<string[]> =>
+  unstable_cache(
+    async () => {
+      const result = await (await client()).find({ collection, depth: 0, limit: 500, pagination: false, select: { slug: true } })
+      return result.docs.map((doc) => doc.slug)
+    },
+    ['cms', key],
+    { tags: [CMS_TAG, collection] },
+  )()
+
+export const getCaseStudySlugs = (): Promise<string[]> => publishedSlugs('case-studies', 'case-study-slugs')
 
 /* ------------------------------------------------------------------- home */
 
@@ -521,11 +535,7 @@ export const getPage = (slug: string): Promise<PageData | null> =>
     }
   })
 
-export const getPageSlugs = (): Promise<string[]> =>
-  run('page-slugs', ['pages'], async () => {
-    const result = await (await client()).find({ collection: 'pages', depth: 0, limit: 200, pagination: false, select: { slug: true } })
-    return result.docs.map((doc) => doc.slug)
-  })
+export const getPageSlugs = (): Promise<string[]> => publishedSlugs('pages', 'page-slugs')
 
 export type SitemapEntry = { path: string; updatedAt: string | null }
 

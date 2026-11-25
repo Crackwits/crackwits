@@ -1,13 +1,15 @@
-import type { BrandTokens, CaseStudy, Media } from "@/content/types";
+import type { BrandTokens, CaseMedia as Media, CaseStudyData } from "@/lib/cms/types";
 import { BOARD_FONTS } from "@/lib/fonts";
 import { patternStyle } from "./patterns";
 
 /** Renders one section image: a plain image or a code-built mockup in the brand's tokens. */
-export function MediaView({ media, study }: { media: Media; study: CaseStudy }) {
+export function MediaView({ media, study }: { media: Media; study: CaseStudyData }) {
   const tokens = study.brandBoard.kind === "tokens" ? study.brandBoard.tokens : null;
 
   if (media.kind === "image" || !tokens) {
-    return "src" in media ? <img src={media.src} alt={media.alt} loading="lazy" decoding="async" /> : null;
+    return media.kind !== "poster" && media.image ? (
+      <img src={media.image.src} alt={media.image.alt} loading="lazy" decoding="async" />
+    ) : null;
   }
 
   if (media.kind === "browser") return <BrowserMock media={media} tokens={tokens} />;
@@ -24,7 +26,7 @@ function BrowserMock({ media, tokens }: { media: Extract<Media, { kind: "browser
   const { primary, fourth } = colors(tokens);
   const font = BOARD_FONTS[tokens.typeface];
   return (
-    <figure className="cs-browser" role="img" aria-label={media.alt} style={{ background: fourth }}>
+    <figure className="cs-browser" role="img" aria-label={media.image?.alt} style={{ background: fourth }}>
       <div className="cs-browser-window">
         <div className="cs-browser-bar" aria-hidden="true">
           <span className="cs-browser-dots">
@@ -35,7 +37,7 @@ function BrowserMock({ media, tokens }: { media: Extract<Media, { kind: "browser
           <span className="cs-browser-url">{media.url}</span>
         </div>
         <div className="cs-browser-page">
-          <img src={media.src} alt="" loading="lazy" decoding="async" />
+          <img src={media.image?.src} alt="" loading="lazy" decoding="async" />
           <div className="cs-browser-shade" />
           <nav className="cs-browser-nav" aria-hidden="true">
             <span className="cs-browser-logo" style={{ fontFamily: font }}>
@@ -62,7 +64,7 @@ function BrowserMock({ media, tokens }: { media: Extract<Media, { kind: "browser
 function PhoneMock({ media, tokens }: { media: Extract<Media, { kind: "phone" }>; tokens: BrandTokens }) {
   const { primary, third, fourth } = colors(tokens);
   return (
-    <figure className="cs-phone-stage" role="img" aria-label={media.alt} style={{ background: fourth }}>
+    <figure className="cs-phone-stage" role="img" aria-label={media.image?.alt} style={{ background: fourth }}>
       <div className="cs-phone-stage-pattern" style={patternStyle(tokens.pattern, third, 0.18)} aria-hidden="true" />
       <div className="cs-phone" aria-hidden="true">
         <div className="cs-phone-screen">
@@ -72,7 +74,7 @@ function PhoneMock({ media, tokens }: { media: Extract<Media, { kind: "phone" }>
             </span>
             <span className="cs-phone-handle">{media.handle}</span>
           </div>
-          <img src={media.src} alt="" loading="lazy" decoding="async" />
+          <img src={media.image?.src} alt="" loading="lazy" decoding="async" />
           <div className="cs-phone-actions">
             <i />
             <i />

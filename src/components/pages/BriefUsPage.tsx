@@ -3,27 +3,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-
-const SERVICE_OPTIONS = [
-  "Market Research",
-  "AI Service",
-  "Copy Writing",
-  "Social Media",
-  "Digital Media",
-  "SEO & ASO",
-  "Production",
-  "Development",
-  "UI / UX",
-  "Branding Strategy",
-  "Brand Design",
-];
-
-const COUNTRY_CODES = ["+961", "+965", "+971", "+966", "+1", "+44", "+33", "+49", "+91"];
-
-const CONTACT_EMAIL = "hello@crackwits.com";
+import type { BriefFormData } from "@/lib/cms/types";
 
 /** Static export: the brief is handed to the visitor's mail client instead of a backend. */
-function buildMailto(form: HTMLFormElement, services: string[]) {
+function buildMailto(form: HTMLFormElement, services: string[], recipient: string) {
   const data = new FormData(form);
   const value = (key: string) => String(data.get(key) ?? "").trim();
   const fullName = value("fullName");
@@ -34,10 +17,10 @@ function buildMailto(form: HTMLFormElement, services: string[]) {
     `Services: ${services.length ? services.join(", ") : "—"}`,
   ].join("\n");
   const subject = `New brief${fullName ? ` from ${fullName}` : ""}`;
-  return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
-export function BriefUsPage() {
+export function BriefUsPage({ data }: { data: BriefFormData }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [heroVisible, setHeroVisible] = useState(false);
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
@@ -72,7 +55,7 @@ export function BriefUsPage() {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    window.location.href = buildMailto(event.currentTarget, selectedServices);
+    window.location.href = buildMailto(event.currentTarget, selectedServices, data.recipientEmail);
     setSubmitted(true);
   };
 
@@ -83,12 +66,12 @@ export function BriefUsPage() {
       <section className={`briefus-hero${heroVisible ? " is-visible" : ""}`} aria-labelledby="briefus-title">
         <div className="briefus-inner">
           <h1 id="briefus-title">
-            <span>LET&apos;S MAKE IT HAPPEN</span>
+            <span>{data.title}</span>
           </h1>
           <div className="briefus-services">
-            <h2>What service can we assist you with?</h2>
+            <h2>{data.servicesHeading}</h2>
             <div className="briefus-service-options">
-              {SERVICE_OPTIONS.map((service) => (
+              {data.serviceOptions.map((service) => (
                 <button
                   key={service}
                   type="button"
@@ -101,13 +84,13 @@ export function BriefUsPage() {
             </div>
           </div>
           <form className="briefus-form" onSubmit={handleSubmit}>
-            <h2>Who&apos;s knocking?*</h2>
+            <h2>{data.contactHeading}</h2>
             <div className="briefus-fields">
               <input required name="fullName" placeholder="Full Name" aria-label="Full Name" />
               <input required type="email" name="email" placeholder="Email" aria-label="Email" />
               <div className="briefus-phone">
-                <select name="countryCode" defaultValue="+961" aria-label="Country code">
-                  {COUNTRY_CODES.map((code) => (
+                <select name="countryCode" defaultValue={data.defaultCountryCode} aria-label="Country code">
+                  {data.countryCodes.map((code) => (
                     <option key={code}>{code}</option>
                   ))}
                 </select>
@@ -115,11 +98,11 @@ export function BriefUsPage() {
               </div>
             </div>
             <button className="briefus-submit" type="submit">
-              {submitted ? "Sent" : "Submit"}
+              {submitted ? data.sentLabel : data.submitLabel}
             </button>
             {submitted && (
               <p className="briefus-success" role="status">
-                Thanks — we&apos;ll be in touch shortly.
+                {data.successMessage}
               </p>
             )}
           </form>

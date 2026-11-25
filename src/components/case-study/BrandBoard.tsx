@@ -1,4 +1,4 @@
-import type { BrandTokens } from "@/content/types";
+import type { BrandTokens, Img } from "@/lib/cms/types";
 import { BOARD_FONTS } from "@/lib/fonts";
 import { patternStyle } from "./patterns";
 
@@ -7,7 +7,7 @@ import { patternStyle } from "./patterns";
  * photography, typography specimen, logo, palette, graphic device and voice.
  * Everything scales with the board width via container query units.
  */
-export function BrandBoard({ name, tokens, images }: { name: string; tokens: BrandTokens; images: string[] }) {
+export function BrandBoard({ name, tokens, images }: { name: string; tokens: BrandTokens; images: Img[] }) {
   const font = BOARD_FONTS[tokens.typeface];
   const [primary, second = primary, third = second] = tokens.palette.map((p) => p.hex);
   const [photoA, photoB = photoA] = images;
@@ -16,7 +16,7 @@ export function BrandBoard({ name, tokens, images }: { name: string; tokens: Bra
     <figure className="cs-board" role="img" aria-label={`${name} brand system: logo, typography, colour palette and graphic language`}>
       <div className="cs-board-grid">
         <div className="cs-board-tile cs-board-photo cs-board-photo--a">
-          <img src={photoA} alt="" loading="lazy" decoding="async" />
+          <img src={photoA?.src} alt="" loading="lazy" decoding="async" />
         </div>
 
         <div className="cs-board-tile cs-board-type">
@@ -49,7 +49,7 @@ export function BrandBoard({ name, tokens, images }: { name: string; tokens: Bra
         </div>
 
         <div className="cs-board-tile cs-board-photo cs-board-photo--b">
-          <img src={photoB} alt="" loading="lazy" decoding="async" />
+          <img src={photoB?.src} alt="" loading="lazy" decoding="async" />
         </div>
 
         <div className="cs-board-tile cs-board-pattern" style={{ background: second }}>

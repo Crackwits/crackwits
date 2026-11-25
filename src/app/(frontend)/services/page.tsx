@@ -1,11 +1,22 @@
 import type { Metadata } from "next";
 import { ServicesPage } from "@/components/pages/ServicesPage";
+import { getServicesPage, getSiteDefaults } from "@/lib/cms";
+import { buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Crackwits — Services",
-  description: "Crackwits builds work, words and wonders that elevate brands.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const [data, defaults] = await Promise.all([getServicesPage(), getSiteDefaults()]);
+  return buildMetadata({
+    meta: data.meta,
+    label: "Services",
+    siteName: defaults.siteName,
+    defaultTitle: defaults.title,
+    defaultDescription: defaults.description,
+    defaultImage: defaults.image,
+    path: "/services",
+  });
+}
 
-export default function Page() {
-  return <ServicesPage />;
+export default async function Page() {
+  const data = await getServicesPage();
+  return <ServicesPage data={data} />;
 }

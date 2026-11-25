@@ -2,52 +2,37 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { MenuOverlay } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { useSiteChrome } from "@/components/SiteChrome";
 import { useMenuBodyClass } from "@/lib/useInView";
-import type { LegalDocument } from "@/content/legal";
-
-const SOCIAL_ICONS = [
-  "IconWrapper.png",
-  "IconWrapper-1.png",
-  "IconWrapper-2.png",
-  "IconWrapper-3.png",
-  "IconWrapper-4.png",
-  "IconWrapper-5.png",
-];
-
-const NAV = [
-  ["/work", "Work"],
-  ["/services", "Services"],
-  ["/about", "About"],
-  ["/insights", "Insights"],
-  ["/briefus", "Contact"],
-] as const;
+import type { LegalDocument } from "@/lib/cms";
 
 /**
- * Shared layout for the legal pages. The header/menu differ slightly from the
- * shared SiteHeader (menu id `legal-site-menu`, legal-page bottom links), so
- * they are kept local to stay identical to the original.
+ * Shared layout for the legal pages. The header markup differs slightly from
+ * the shared SiteHeader, so it is kept local; the menu overlay is shared.
  */
 export function LegalPage({ title, intro, updated, sections }: LegalDocument) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { header } = useSiteChrome();
   useMenuBodyClass(menuOpen);
 
   return (
     <main className="site is-loaded legal-page">
       <header className={`header work-header header--light${menuOpen ? " header--menu-open" : ""}`}>
         <Link className="brand" href="/" aria-label="Crackwits home">
-          <img src="/crackwits-logo.png" alt="Crackwits — Works. Words. Wonders." />
-          <img className="brand-emblem-mobile" src="/crackwits-emblem-supplied.gif" alt="Crackwits" />
+          {header.logo && <img src={header.logo.src} alt={header.logo.alt} />}
+          {header.emblem && <img className="brand-emblem-mobile" src={header.emblem.src} alt={header.emblem.alt} />}
         </Link>
         <div className="header-actions">
-          <Link className="header-cta" href="/briefus">
-            Work with us
+          <Link className="header-cta" href={header.ctaHref}>
+            {header.ctaLabel}
           </Link>
           <button
             className="menu-toggle"
             type="button"
             aria-expanded={menuOpen}
-            aria-controls="legal-site-menu"
+            aria-controls="site-menu"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             onClick={() => setMenuOpen((open) => !open)}
           >
@@ -57,43 +42,7 @@ export function LegalPage({ title, intro, updated, sections }: LegalDocument) {
         </div>
       </header>
 
-      <div id="legal-site-menu" className={`menu-overlay${menuOpen ? " is-open" : ""}`} aria-hidden={!menuOpen}>
-        <div className="menu-overlay-inner">
-          <button className="menu-overlay-close" type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)}>
-            <span />
-            <span />
-          </button>
-          <div className="menu-left">
-            <div className="menu-emblem" aria-hidden="true">
-              <img src="/crackwits-emblem-supplied.gif" alt="" />
-            </div>
-            <div className="menu-socials" aria-label="Social links">
-              {SOCIAL_ICONS.map((icon) => (
-                <a key={icon} className="menu-social-link" href="#social" aria-label="Social link">
-                  <img src={`/menu-social/${icon}`} alt="" />
-                </a>
-              ))}
-            </div>
-          </div>
-          <nav className="menu-nav" aria-label="Menu navigation">
-            {NAV.map(([href, label]) => (
-              <Link key={href} href={href} onClick={() => setMenuOpen(false)}>
-                <span>{label}</span>
-              </Link>
-            ))}
-          </nav>
-          <div className="menu-bottom">
-            <a className="menu-bottom-left" href="mailto:hello@crackwits.com">
-              hello@crackwits.com
-            </a>
-            <div className="menu-bottom-right">
-              <Link href="/privacy-policy">Privacy Policy</Link>
-              <Link href="/cookies">Cookies</Link>
-              <Link href="/terms-and-conditions">Terms &amp; Conditions</Link>
-            </div>
-          </div>
-        </div>
-      </div>
+      <MenuOverlay open={menuOpen} onClose={() => setMenuOpen(false)} />
 
       <article className="legal-page-content">
         <h1>{title}</h1>
@@ -103,8 +52,8 @@ export function LegalPage({ title, intro, updated, sections }: LegalDocument) {
           {sections.map((section) => (
             <section key={section.heading} className="legal-section">
               <h2>{section.heading}</h2>
-              {section.paragraphs?.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
-              {section.bullets && (
+              {section.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+              {section.bullets.length > 0 && (
                 <ul className={section.compactBullets ? "legal-list--compact" : undefined}>
                   {section.bullets.map((bullet, index) => (
                     <li key={index}>{bullet}</li>
@@ -112,7 +61,7 @@ export function LegalPage({ title, intro, updated, sections }: LegalDocument) {
                 </ul>
               )}
               {section.subheading && <p className="legal-subheading">{section.subheading}</p>}
-              {section.subBullets && (
+              {section.subBullets.length > 0 && (
                 <ul>
                   {section.subBullets.map((bullet, index) => (
                     <li key={index}>{bullet}</li>

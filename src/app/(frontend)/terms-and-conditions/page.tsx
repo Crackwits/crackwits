@@ -1,12 +1,23 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { LegalPage } from "@/components/LegalPage";
-import { TERMS_AND_CONDITIONS } from "@/content/legal";
+import { getLegalPage, getSiteDefaults } from "@/lib/cms";
+import { buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Crackwits — Terms & Conditions",
-  description: "Crackwits builds work, words and wonders that elevate brands.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const defaults = await getSiteDefaults();
+  return buildMetadata({
+    label: "Terms & Conditions",
+    siteName: defaults.siteName,
+    defaultTitle: defaults.title,
+    defaultDescription: defaults.description,
+    defaultImage: defaults.image,
+    path: "/terms-and-conditions",
+  });
+}
 
-export default function Page() {
-  return <LegalPage {...TERMS_AND_CONDITIONS} />;
+export default async function Page() {
+  const doc = await getLegalPage("terms-and-conditions");
+  if (!doc) notFound();
+  return <LegalPage {...doc} />;
 }

@@ -34,6 +34,13 @@ export const TYPEFACES = [
 
 export const PATTERNS = ['stripes', 'dots', 'grid', 'arcs', 'waves', 'diagonal'] as const
 
+const altOverride = {
+  name: 'alt',
+  type: 'text',
+  label: 'Alt text (optional)',
+  admin: { description: "Describes this use of the image. Leave empty to use the media file's own alt text." },
+} as const
+
 const aiFlag = {
   name: 'ai',
   type: 'checkbox',
@@ -46,13 +53,14 @@ const mediaBlocks: Block[] = [
   {
     slug: 'image',
     labels: { singular: 'Image', plural: 'Images' },
-    fields: [mediaField('image', 'Image', { required: true }), aiFlag],
+    fields: [mediaField('image', 'Image', { required: true }), altOverride, aiFlag],
   },
   {
     slug: 'browser',
     labels: { singular: 'Website mockup', plural: 'Website mockups' },
     fields: [
       mediaField('image', 'Hero image', { required: true }),
+      altOverride,
       { name: 'url', type: 'text', required: true, admin: { description: 'Shown in the browser bar.' } },
       textList('nav', 'Navigation labels', { itemLabel: 'Item' }),
       { name: 'headline', type: 'text', required: true },
@@ -65,6 +73,7 @@ const mediaBlocks: Block[] = [
     labels: { singular: 'Social post mockup', plural: 'Social post mockups' },
     fields: [
       mediaField('image', 'Post image', { required: true }),
+      altOverride,
       { name: 'handle', type: 'text', required: true },
       { name: 'caption', type: 'textarea', required: true },
       aiFlag,

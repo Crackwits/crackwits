@@ -581,6 +581,10 @@ export interface CaseStudy {
               | {
                   image: number | Media;
                   /**
+                   * Describes this use of the image. Leave empty to use the media file's own alt text.
+                   */
+                  alt?: string | null;
+                  /**
                    * Shows an "AI placeholder" tag while draft markers are on.
                    */
                   ai?: boolean | null;
@@ -590,6 +594,10 @@ export interface CaseStudy {
                 }
               | {
                   image: number | Media;
+                  /**
+                   * Describes this use of the image. Leave empty to use the media file's own alt text.
+                   */
+                  alt?: string | null;
                   /**
                    * Shown in the browser bar.
                    */
@@ -612,6 +620,10 @@ export interface CaseStudy {
                 }
               | {
                   image: number | Media;
+                  /**
+                   * Describes this use of the image. Leave empty to use the media file's own alt text.
+                   */
+                  alt?: string | null;
                   handle: string;
                   caption: string;
                   /**
@@ -1404,6 +1416,7 @@ export interface CaseStudiesSelect<T extends boolean = true> {
                 | T
                 | {
                     image?: T;
+                    alt?: T;
                     ai?: T;
                     id?: T;
                     blockName?: T;
@@ -1412,6 +1425,7 @@ export interface CaseStudiesSelect<T extends boolean = true> {
                 | T
                 | {
                     image?: T;
+                    alt?: T;
                     url?: T;
                     nav?:
                       | T
@@ -1429,6 +1443,7 @@ export interface CaseStudiesSelect<T extends boolean = true> {
                 | T
                 | {
                     image?: T;
+                    alt?: T;
                     handle?: T;
                     caption?: T;
                     ai?: T;

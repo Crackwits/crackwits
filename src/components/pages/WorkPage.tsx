@@ -4,10 +4,11 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { BRANDS, WORK_FILTERS } from "@/content/brands";
+import { CmsImage } from "@/components/CmsImage";
+import type { WorkPageData } from "@/lib/cms/types";
 import { navigateWithViewTransition } from "@/lib/viewTransitionNav";
 
-export function WorkPage() {
+export function WorkPage({ data }: { data: WorkPageData }) {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeFilter, setActiveFilter] = useState("ALL");
@@ -19,7 +20,7 @@ export function WorkPage() {
   const footerRef = useRef<HTMLElement | null>(null);
   const gridRef = useRef<HTMLDivElement | null>(null);
 
-  const visibleBrands = activeFilter === "ALL" ? BRANDS : BRANDS.filter((brand) => brand.category === activeFilter);
+  const visibleBrands = activeFilter === "ALL" ? data.brands : data.brands.filter((brand) => brand.category === activeFilter);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -128,12 +129,13 @@ export function WorkPage() {
         <div className="work-container">
           <div className="work-intro">
             <h1 id="work-title">
-              <span>Brands That Inspire</span>
-              <span>Their Industries</span>
+              {data.titleLines.map((line) => (
+                <span key={line}>{line}</span>
+              ))}
             </h1>
           </div>
           <nav className="work-filters" aria-label="Filter projects">
-            {WORK_FILTERS.map((filter) => (
+            {data.filters.map((filter) => (
               <button
                 key={filter}
                 type="button"
@@ -165,16 +167,18 @@ export function WorkPage() {
                   onClick={(event) => navigateWithViewTransition(event, href, (to) => router.push(to))}
                 >
                   <div className="work-card-image work-card-image--hover">
-                    <img
-                      src={`${brand.thumbnail}${brand.slug === "cheesecake-factory" ? "?v=2" : ""}`}
+                    <CmsImage
+                      image={brand.thumbnail}
                       alt={`${brand.name} project`}
+                      sizes="(max-width: 767px) 100vw, 50vw"
                     />
-                    <img
+                    <CmsImage
                       className="work-card-image-hover"
-                      src={brand.hover}
+                      image={brand.hover}
                       alt=""
                       aria-hidden="true"
                       loading="lazy"
+                      sizes="(max-width: 767px) 100vw, 50vw"
                     />
                   </div>
                   <p className="work-card-category">{brand.category}</p>

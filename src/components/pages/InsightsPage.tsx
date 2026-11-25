@@ -1,39 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { CmsImage } from "@/components/CmsImage";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import type { InsightsPageData } from "@/lib/cms/types";
 
-const INSIGHTS = [
-  {
-    title: "How the creative team turns strategy into scroll-stopping visuals.",
-    category: "Finance",
-    image: "/insights/creative-output.jpg",
-    href: "/creative-output",
-  },
-  {
-    title: "Not just another agency: the story behind CRACKWITS",
-    category: "INDUSTRIAL",
-    image: "/insights/agency-story.jpg",
-    href: "https://medium.com/@Crackwitsocial/not-just-another-agency-the-story-behind-crackwits-606994db30e1",
-  },
-  {
-    title: "This isn’t your average fintech story: how ILLICOCASH found its voice.",
-    category: "Finance",
-    image: "/insights/brand-voice.png",
-    href: "https://medium.com/@Crackwitsocial/this-isnt-your-average-fintech-story-how-illicocash-found-it-s-voice-f061d281c962",
-  },
-  {
-    title: "Making a splash: launching west africa’s largest waterpark.",
-    category: "Entertainment",
-    image: "/insights/waterpark-launch.webp",
-    href: "https://medium.com/@Crackwitsocial/making-a-splash-launching-west-africas-largest-waterpark-14a0fff2872a",
-  },
-];
-
-const INSIGHT_FILTERS = ["All", "F&B", "Entertainment", "Finance", "Real Estate", "Industrial", "Fashion"];
-
-export function InsightsPage() {
+export function InsightsPage({ data }: { data: InsightsPageData }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeFilter, setActiveFilter] = useState("All");
   const [heroVisible, setHeroVisible] = useState(false);
@@ -46,9 +19,9 @@ export function InsightsPage() {
   const visibleInsights = useMemo(
     () =>
       activeFilter === "All"
-        ? INSIGHTS
-        : INSIGHTS.filter((insight) => insight.category.toLowerCase() === activeFilter.toLowerCase()),
-    [activeFilter],
+        ? data.items
+        : data.items.filter((insight) => insight.category.toLowerCase() === activeFilter.toLowerCase()),
+    [activeFilter, data.items],
   );
 
   useEffect(() => {
@@ -106,20 +79,20 @@ export function InsightsPage() {
         className={`play-control play-control--case${cursorVisible ? " is-visible" : ""}`}
         style={{ left: cursorPosition.x, top: cursorPosition.y }}
       >
-        <span>View</span>
+        <span>{data.cursorLabel}</span>
       </div>
       <SiteHeader menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
       <section className={`work-hero${heroVisible ? " is-visible" : ""}`} aria-labelledby="insights-title">
         <div className="work-container">
           <div className="work-intro">
             <h1 id="insights-title">
-              <span>Fresh Perspectives</span>
-              <span>on Brands, Business</span>
-              <span>and Beyond.</span>
+              {data.titleLines.map((line) => (
+                <span key={line}>{line}</span>
+              ))}
             </h1>
           </div>
           <div className="work-filters" aria-label="Insight filters">
-            {INSIGHT_FILTERS.map((filter) => (
+            {data.filters.map((filter) => (
               <button
                 key={filter}
                 type="button"
@@ -146,7 +119,7 @@ export function InsightsPage() {
                   style={{ "--work-card-delay": `${Math.min(index * 0.1, 0.8)}s` } as CSSProperties}
                 >
                   <div className="work-card-image">
-                    <img src={insight.image} alt="" />
+                    <CmsImage image={insight.image} alt="" sizes="(max-width: 767px) 100vw, 50vw" />
                   </div>
                   <div className="work-card-meta">
                     <span className="work-card-category">{insight.category}</span>
