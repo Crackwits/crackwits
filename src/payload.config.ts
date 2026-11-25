@@ -1,0 +1,93 @@
+import path from 'path'
+import { fileURLToPath } from 'url'
+
+import { postgresAdapter } from '@payloadcms/db-postgres'
+import { redirectsPlugin } from '@payloadcms/plugin-redirects'
+import { seoPlugin } from '@payloadcms/plugin-seo'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { s3Storage } from '@payloadcms/storage-s3'
+import { buildConfig } from 'payload'
+import sharp from 'sharp'
+
+import { isAdmin, isStaff } from './access'
+import { Media } from './collections/Media'
+import { Pages } from './collections/Pages'
+import { Users } from './collections/Users'
+import { siteUrl } from './lib/siteUrl'
+
+const dirname = path.dirname(fileURLToPath(import.meta.url))
+
+const required = (name: string): string => {
+  const value = process.env[name]
+  if (!value) throw new Error(`Missing required environment variable: ${name}`)
+  return value
+}
+
+const origin = siteUrl()
+const s3Enabled = Boolean(process.env.S3_BUCKET)
+
+export default buildConfig({
+  secret: required('PAYLOAD_SECRET'),
+  serverURL: origin,
+  cors: [origin],
+  csrf: [origin],
+  graphQL: { disable: true },
+  admin: {
+    user: Users.slug,
+    importMap: { baseDir: path.resolve(dirname) },
+    meta: { titleSuffix: ' — Crackwits CMS' },
+    livePreview: {
+      collections: [Pages.slug],
+      breakpoints: [
+        { label: 'Mobile', name: 'mobile', width: 375, height: 812 },
+        { label: 'Tablet', name: 'tablet', width: 768, height: 1024 },
+        { label: 'Desktop', name: 'desktop', width: 1440, height: 900 },
+      ],
+    },
+  },
+  collections: [Users, Media, Pages],
+  editor: lexicalEditor(),
+  db: postgresAdapter({
+    pool: { connectionString: required('DATABASE_URI') },
+    migrationDir: path.resolve(dirname, 'migrations'),
+  }),
+  upload: { limits: { fileSize: 25 * 1024 * 1024 } },
+  sharp,
+  typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
+  plugins: [
+    seoPlugin({
+      collections: [Pages.slug],
+      uploadsCollection: Media.slug,
+      tabbedUI: true,
+      generateTitle: ({ doc }) => (doc?.title ? `${doc.title} — Crackwits` : 'Crackwits'),
+    }),
+    redirectsPlugin({
+      collections: [Pages.slug],
+      overrides: {
+        admin: { group: 'Settings', description: 'Send old URLs to new ones.' },
+        access: { read: () => true, create: isStaff, update: isStaff, delete: isAdmin },
+      },
+    }),
+    s3Storage({
+      enabled: s3Enabled,
+      collections: {
+        media: {
+          // Files are served straight from the bucket's public URL (R2 custom domain / public bucket).
+          disablePayloadAccessControl: true,
+          generateFileURL: ({ filename, prefix }) =>
+            `${required('S3_PUBLIC_URL').replace(/\/+$/, '')}/${[prefix, filename].filter(Boolean).join('/')}`,
+        },
+      },
+      bucket: process.env.S3_BUCKET ?? '',
+      config: {
+        endpoint: process.env.S3_ENDPOINT,
+        region: process.env.S3_REGION ?? 'auto',
+        forcePathStyle: true,
+        credentials: {
+          accessKeyId: process.env.S3_ACCESS_KEY_ID ?? '',
+          secretAccessKey: process.env.S3_SECRET_ACCESS_KEY ?? '',
+        },
+      },
+    }),
+  ],
+})

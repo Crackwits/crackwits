@@ -30,3 +30,10 @@ assets/originals/work/*
 # local copies of the export ZIPs
 crackwits-website/
 public-upload/
+
+# env files (keep only the example)
+.env*
+!.env.example
+
+# local uploads when S3 is not configured
+/media

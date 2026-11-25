@@ -1,8 +1,10 @@
+import { withPayload } from '@payloadcms/next/withPayload'
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: "export",
+  // Node server build (Payload needs a runtime). `standalone` keeps the Docker image small.
+  output: 'standalone',
   trailingSlash: false,
-  images: { unoptimized: true },
-};
+}
 
-export default nextConfig;
+export default withPayload(nextConfig)
