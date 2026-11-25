@@ -1,4 +1,4 @@
-import { siteUrl } from '@/lib/siteUrl'
+import { siteUrl } from "@/utilities/siteUrl";
 
 export default function AfterLogin() {
   return (
@@ -8,5 +8,5 @@ export default function AfterLogin() {
         View the live site
       </a>
     </div>
-  )
+  );
 }

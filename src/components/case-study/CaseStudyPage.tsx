@@ -81,7 +81,11 @@ export function CaseStudyPage({ study }: { study: CaseStudyData }) {
       </span>
       <SiteHeader menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
 
-      <section className={`cs-case-hero${heroVisible ? " is-visible" : ""}`} aria-labelledby={`${id}-title`} data-header-theme="light">
+      <section
+        className={`cs-case-hero${heroVisible ? " is-visible" : ""}`}
+        aria-labelledby={`${id}-title`}
+        data-header-theme="light"
+      >
         <div className="cs-case-inner">
           <h1 id={`${id}-title`}>
             <span>{study.name}</span>
@@ -110,7 +114,7 @@ export function CaseStudyPage({ study }: { study: CaseStudyData }) {
               </p>
             ))}
           </div>
-          <div className="cs-overview-services" aria-label="Services">
+          <div className="cs-overview-services" role="group" aria-label="Services">
             {study.services.map((service) => (
               <span key={service} className="cs-overview-service">
                 {service}

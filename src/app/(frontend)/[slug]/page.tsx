@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CreativeOutputPage } from "@/components/pages/CreativeOutputPage";
 import { getPage, getPageSlugs, getSiteDefaults } from "@/lib/cms";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata } from "@/utilities/seo";
 
 type Params = { slug: string };
 

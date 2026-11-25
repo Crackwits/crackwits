@@ -48,7 +48,11 @@ const buildoser: CaseStudy = {
         "BUILDOSER already had a brand, but it no longer reflected the standard of the company behind it. We revisited every element — logo, colours, typefaces and graphic language — and presented the client with several variations before settling on a fresher, more precise system. The result keeps the credibility of a decade and a half on site while giving the relaunch a clean, contemporary start.",
       ],
       media: [
-        { kind: "image", src: "/work/buildoser.webp", alt: "BUILDOSER branded notebook with construction-line pattern" },
+        {
+          kind: "image",
+          src: "/work/buildoser.webp",
+          alt: "BUILDOSER branded notebook with construction-line pattern",
+        },
         {
           kind: "image",
           src: "/case-studies/buildoser/lead.webp",

@@ -57,7 +57,12 @@ function isClipped(el: Element, main: Element) {
     const cs = getComputedStyle(node);
     if (cs.overflow === "visible" && cs.clipPath === "none") continue;
     const clip = node.getBoundingClientRect();
-    if (box.top < clip.top - 1 || box.bottom > clip.bottom + 1 || box.left < clip.left - 1 || box.right > clip.right + 1) {
+    if (
+      box.top < clip.top - 1 ||
+      box.bottom > clip.bottom + 1 ||
+      box.left < clip.left - 1 ||
+      box.right > clip.right + 1
+    ) {
       return true;
     }
   }

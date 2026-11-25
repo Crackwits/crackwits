@@ -5,5 +5,5 @@ export default function BeforeLogin() {
       <h1>Welcome back.</h1>
       <p>Sign in to update the work, words and wonders on the Crackwits website.</p>
     </div>
-  )
+  );
 }

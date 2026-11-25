@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from "zod";
 
 /**
  * Typed, validated environment. Importing this module (from payload.config.ts
@@ -8,29 +8,29 @@ import { z } from 'zod'
  * Server-only. The only values that reach the browser are the NEXT_PUBLIC_ ones.
  */
 
-const emptyToUndefined = (value: unknown) => (typeof value === 'string' && value.trim() === '' ? undefined : value)
-const optional = <T extends z.ZodTypeAny>(schema: T) => z.preprocess(emptyToUndefined, schema.optional())
+const emptyToUndefined = (value: unknown) => (typeof value === "string" && value.trim() === "" ? undefined : value);
+const optional = <T extends z.ZodTypeAny>(schema: T) => z.preprocess(emptyToUndefined, schema.optional());
 
 const schema = z
   .object({
-    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 
     // Site
     NEXT_PUBLIC_SITE_URL: z
       .string()
-      .url('must be a full URL such as https://example.com')
-      .refine((value) => !value.endsWith('/'), 'must not end with a slash'),
+      .url("must be a full URL such as https://example.com")
+      .refine((value) => !value.endsWith("/"), "must not end with a slash"),
     NEXT_PUBLIC_HIDE_DRAFT_MARKERS: optional(z.string()),
     /** Extra origins allowed to call the API / admin (comma separated). The site URL is always allowed. */
     ALLOWED_ORIGINS: optional(z.string()),
 
     // Payload
-    PAYLOAD_SECRET: z.string().min(32, 'must be at least 32 characters (openssl rand -hex 32)'),
-    PREVIEW_SECRET: z.string().min(16, 'must be at least 16 characters (openssl rand -hex 24)'),
+    PAYLOAD_SECRET: z.string().min(32, "must be at least 32 characters (openssl rand -hex 32)"),
+    PREVIEW_SECRET: z.string().min(16, "must be at least 16 characters (openssl rand -hex 24)"),
     DATABASE_URI: z
       .string()
-      .url('must be a postgres connection URL')
-      .refine((value) => /^postgres(ql)?:\/\//.test(value), 'must start with postgres:// or postgresql://'),
+      .url("must be a postgres connection URL")
+      .refine((value) => /^postgres(ql)?:\/\//.test(value), "must start with postgres:// or postgresql://"),
 
     // Media storage (S3 / Cloudflare R2). All-or-nothing; empty means local disk.
     S3_BUCKET: optional(z.string()),
@@ -53,39 +53,47 @@ const schema = z
   })
   .superRefine((env, ctx) => {
     const groups: Record<string, (keyof typeof env)[]> = {
-      'Media storage (S3_*)': ['S3_BUCKET', 'S3_ENDPOINT', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY', 'S3_PUBLIC_URL'],
-      'Email (SMTP_*)': ['SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASS', 'SMTP_FROM'],
-      'Turnstile': ['NEXT_PUBLIC_TURNSTILE_SITE_KEY', 'TURNSTILE_SECRET_KEY'],
-    }
+      "Media storage (S3_*)": ["S3_BUCKET", "S3_ENDPOINT", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY", "S3_PUBLIC_URL"],
+      "Email (SMTP_*)": ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "SMTP_FROM"],
+      Turnstile: ["NEXT_PUBLIC_TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY"],
+    };
     for (const [label, keys] of Object.entries(groups)) {
-      const set = keys.filter((key) => env[key] !== undefined)
+      const set = keys.filter((key) => env[key] !== undefined);
       if (set.length > 0 && set.length < keys.length) {
-        const missing = keys.filter((key) => env[key] === undefined)
-        ctx.addIssue({ code: z.ZodIssueCode.custom, path: [label], message: `incomplete: also set ${missing.join(', ')}` })
+        const missing = keys.filter((key) => env[key] === undefined);
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: [label],
+          message: `incomplete: also set ${missing.join(", ")}`,
+        });
       }
     }
     // Production must be served over https. Plain http is only accepted for localhost, so a
     // production build can still be tested on your own machine.
-    const { protocol, hostname } = new URL(env.NEXT_PUBLIC_SITE_URL)
-    const isLocal = hostname === 'localhost' || hostname === '127.0.0.1'
-    if (env.NODE_ENV === 'production' && protocol !== 'https:' && !isLocal) {
-      ctx.addIssue({ code: 'custom', path: ['NEXT_PUBLIC_SITE_URL'], message: 'must use https:// in production (http is only allowed for localhost)' })
+    const { protocol, hostname } = new URL(env.NEXT_PUBLIC_SITE_URL);
+    const isLocal = hostname === "localhost" || hostname === "127.0.0.1";
+    if (env.NODE_ENV === "production" && protocol !== "https:" && !isLocal) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["NEXT_PUBLIC_SITE_URL"],
+        message: "must use https:// in production (http is only allowed for localhost)",
+      });
     }
-  })
+  });
 
-export type Env = z.infer<typeof schema>
+export type Env = z.infer<typeof schema>;
 
 function load(): Env {
-  const result = schema.safeParse(process.env)
-  if (result.success) return result.data
-  const lines = result.error.issues.map((issue) => `  - ${issue.path.join('.') || 'env'}: ${issue.message}`)
-  throw new Error(`Invalid environment configuration:\n${lines.join('\n')}\nSee .env.example.`)
+  const result = schema.safeParse(process.env);
+  if (result.success) return result.data;
+  const lines = result.error.issues.map((issue) => `  - ${issue.path.join(".") || "env"}: ${issue.message}`);
+  throw new Error(`Invalid environment configuration:\n${lines.join("\n")}\nSee .env.example.`);
 }
 
-export const env: Env = load()
+export const env: Env = load();
 
 export const features = {
   s3: Boolean(env.S3_BUCKET),
   smtp: Boolean(env.SMTP_HOST),
   turnstile: Boolean(env.TURNSTILE_SECRET_KEY),
-} as const
+} as const;

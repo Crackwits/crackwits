@@ -48,7 +48,11 @@ const quest: CaseStudy = {
         "QUEST’s identity was already built into the venue, so the revamp had to work alongside it rather than replace it. We kept the recognisable core and rebuilt what sits around it: a refreshed colour palette, sharper graphic elements and updated typography that let the new assets sit naturally next to the signage and light installations already in the arenas.",
       ],
       media: [
-        { kind: "image", src: "/work/quest.webp", alt: "QUEST park interior with neon brand graphics above the arenas" },
+        {
+          kind: "image",
+          src: "/work/quest.webp",
+          alt: "QUEST park interior with neon brand graphics above the arenas",
+        },
         {
           kind: "image",
           src: "/case-studies/quest/lead.webp",

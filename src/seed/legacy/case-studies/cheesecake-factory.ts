@@ -48,7 +48,11 @@ const cheesecakeFactory: CaseStudy = {
         "Bronze lettering, glowing amber lamps and soaring painted ceilings make every visit feel like an event. We used that grandeur as the visual anchor for all content: warm, golden light, rich wood and copper tones, and compositions that always leave room for the dessert to take the stage.",
       ],
       media: [
-        { kind: "image", src: "/work/cheesecake-factory.webp", alt: "The Cheesecake Factory bronze logo on a brass mesh wall" },
+        {
+          kind: "image",
+          src: "/work/cheesecake-factory.webp",
+          alt: "The Cheesecake Factory bronze logo on a brass mesh wall",
+        },
         {
           kind: "image",
           src: "/case-studies/cheesecake-factory/lead.webp",

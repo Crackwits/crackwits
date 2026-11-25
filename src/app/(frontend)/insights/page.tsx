@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { InsightsPage } from "@/components/pages/InsightsPage";
 import { getInsightsPage, getSiteDefaults } from "@/lib/cms";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata } from "@/utilities/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [data, defaults] = await Promise.all([getInsightsPage(), getSiteDefaults()]);

@@ -1,4 +1,4 @@
-import type { ArrayField, Condition, Field, GroupField, UploadField } from 'payload'
+import type { ArrayField, Condition, Field, GroupField, UploadField } from "payload";
 
 /** A list of short text lines, e.g. the lines of a headline. Stored as `[{ text }]`. */
 export const textList = (
@@ -8,23 +8,23 @@ export const textList = (
 ): ArrayField => ({
   name,
   label,
-  type: 'array',
+  type: "array",
   minRows: options.minRows,
   maxRows: options.maxRows,
-  labels: { singular: options.itemLabel ?? 'Line', plural: `${options.itemLabel ?? 'Line'}s` },
+  labels: { singular: options.itemLabel ?? "Line", plural: `${options.itemLabel ?? "Line"}s` },
   admin: { description: options.description, initCollapsed: false },
-  fields: [{ name: 'text', type: 'text', required: true, label: options.itemLabel ?? 'Line' }],
-})
+  fields: [{ name: "text", type: "text", required: true, label: options.itemLabel ?? "Line" }],
+});
 
 /** A list of paragraphs. Stored as `[{ text }]`. */
 export const paragraphList = (name: string, label: string, description?: string): ArrayField => ({
   name,
   label,
-  type: 'array',
-  labels: { singular: 'Paragraph', plural: 'Paragraphs' },
+  type: "array",
+  labels: { singular: "Paragraph", plural: "Paragraphs" },
   admin: { description },
-  fields: [{ name: 'text', type: 'textarea', required: true, label: 'Paragraph' }],
-})
+  fields: [{ name: "text", type: "textarea", required: true, label: "Paragraph" }],
+});
 
 export const mediaField = (
   name: string,
@@ -33,44 +33,44 @@ export const mediaField = (
 ): UploadField => ({
   name,
   label,
-  type: 'upload',
-  relationTo: 'media',
+  type: "upload",
+  relationTo: "media",
   required: options.required,
   admin: { description: options.description, condition: options.condition },
-})
+});
 
 export const orderField: Field = {
-  name: 'order',
-  type: 'number',
-  label: 'Sort order',
+  name: "order",
+  type: "number",
+  label: "Sort order",
   defaultValue: 0,
   index: true,
-  admin: { position: 'sidebar', description: 'Lower numbers appear first.' },
-}
+  admin: { position: "sidebar", description: "Lower numbers appear first." },
+};
 
 const slugify = (value: string): string =>
   value
     .toLowerCase()
     .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 
-export const slugField = (description = 'Used in the page URL.'): Field => ({
-  name: 'slug',
-  type: 'text',
+export const slugField = (description = "Used in the page URL."): Field => ({
+  name: "slug",
+  type: "text",
   required: true,
   unique: true,
   index: true,
-  admin: { position: 'sidebar', description },
+  admin: { position: "sidebar", description },
   hooks: {
-    beforeValidate: [({ value }) => (typeof value === 'string' ? slugify(value) : value)],
+    beforeValidate: [({ value }) => (typeof value === "string" ? slugify(value) : value)],
   },
-})
+});
 
 export const group = (name: string, label: string, fields: Field[], description?: string): GroupField => ({
   name,
   label,
-  type: 'group',
+  type: "group",
   admin: { description },
   fields,
-})
+});

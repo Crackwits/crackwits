@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useInView } from "@/lib/useInView";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import type { ArticleBlock, Figure, PageData } from "@/lib/cms/types";
@@ -50,9 +51,8 @@ export function CreativeOutputPage({ page }: { page: PageData }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [ready, setReady] = useState(false);
   const [visibleSections, setVisibleSections] = useState<Partial<Record<SectionKey, boolean>>>({});
-  const [footerVisible, setFooterVisible] = useState(false);
+  const [footerRef, footerVisible] = useInView<HTMLElement>(0.12);
   const sectionRefs = useRef<Partial<Record<SectionKey, HTMLElement | null>>>({});
-  const footerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     setReady(true);
@@ -73,22 +73,6 @@ export function CreativeOutputPage({ page }: { page: PageData }) {
       { threshold: 0.14, rootMargin: "0px 0px -8% 0px" },
     );
     sections.forEach(([, el]) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const footer = footerRef.current;
-    if (!footer) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setFooterVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.12 },
-    );
-    observer.observe(footer);
     return () => observer.disconnect();
   }, []);
 

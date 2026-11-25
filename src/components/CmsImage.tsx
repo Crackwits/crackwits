@@ -1,14 +1,14 @@
-import Image, { type ImageProps } from 'next/image'
+import Image, { type ImageProps } from "next/image";
 
-import type { Img } from '@/lib/cms/types'
+import type { Img } from "@/lib/cms/types";
 
-type Props = Omit<ImageProps, 'src' | 'alt' | 'width' | 'height' | 'placeholder' | 'blurDataURL'> & {
-  image: Img | null | undefined
+type Props = Omit<ImageProps, "src" | "alt" | "width" | "height" | "placeholder" | "blurDataURL"> & {
+  image: Img | null | undefined;
   /** Overrides the alt text stored on the media file (pass "" for decorative images). */
-  alt?: string
+  alt?: string;
   /** Required: tells the browser how wide the image renders so it can pick the right file size. */
-  sizes: string
-}
+  sizes: string;
+};
 
 /**
  * `next/image` for CMS media: intrinsic size and blur placeholder come from the
@@ -16,19 +16,19 @@ type Props = Omit<ImageProps, 'src' | 'alt' | 'width' | 'height' | 'placeholder'
  * `className` the plain `<img>` used so the existing CSS keeps applying.
  */
 export function CmsImage({ image, alt, ...rest }: Props) {
-  if (!image?.src) return null
+  if (!image?.src) return null;
   // SVG and GIF are served as-is; the optimiser would only rasterise or flatten them.
-  const passthrough = image.mimeType === 'image/svg+xml' || image.mimeType === 'image/gif'
+  const passthrough = image.mimeType === "image/svg+xml" || image.mimeType === "image/gif";
   return (
     <Image
       src={image.src}
       alt={alt ?? image.alt}
       width={image.width ?? 1600}
       height={image.height ?? 1000}
-      placeholder={image.blur ? 'blur' : 'empty'}
+      placeholder={image.blur ? "blur" : "empty"}
       blurDataURL={image.blur ?? undefined}
       unoptimized={passthrough}
       {...rest}
     />
-  )
+  );
 }

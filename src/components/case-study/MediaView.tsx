@@ -89,7 +89,7 @@ function PhoneMock({ media, tokens }: { media: Extract<Media, { kind: "phone" }>
   );
 }
 
-export function Poster({ line, alt, tokens }: { line: string; alt: string; tokens: BrandTokens }) {
+function Poster({ line, alt, tokens }: { line: string; alt: string; tokens: BrandTokens }) {
   const { primary, second, fourth } = colors(tokens);
   const font = BOARD_FONTS[tokens.typeface];
   return (

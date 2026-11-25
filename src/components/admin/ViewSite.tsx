@@ -1,4 +1,4 @@
-import { siteUrl } from '@/lib/siteUrl'
+import { siteUrl } from "@/utilities/siteUrl";
 
 /** Header action: opens the public site in a new tab. */
 export default function ViewSite() {
@@ -7,5 +7,5 @@ export default function ViewSite() {
       View site
       <span aria-hidden="true"> ↗</span>
     </a>
-  )
+  );
 }

@@ -5,5 +5,5 @@ export default function Icon() {
       <img className="cw-icon__light" src="/icon-light.png" alt="Crackwits" width={28} height={28} />
       <img className="cw-icon__dark" src="/icon-dark.png" alt="Crackwits" width={28} height={28} />
     </span>
-  )
+  );
 }

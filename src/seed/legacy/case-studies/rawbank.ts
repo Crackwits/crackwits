@@ -68,7 +68,13 @@ const rawbank: CaseStudy = {
         "The future of financial services depends on digital products that can adapt, scale and deliver value beyond traditional banking models.",
         "CRACKWITS worked with RAWBANK to shape SaaS-driven experiences designed around usability, efficiency and long-term growth. These solutions allow the bank to extend its digital capabilities while creating smarter interactions between customers, businesses and financial services.",
       ],
-      media: [{ kind: "image", src: "/work/rawbank-scalable-solutions.webp", alt: "RAWBANK scalable digital banking solutions" }],
+      media: [
+        {
+          kind: "image",
+          src: "/work/rawbank-scalable-solutions.webp",
+          alt: "RAWBANK scalable digital banking solutions",
+        },
+      ],
     },
     {
       layout: "duo",
@@ -78,8 +84,16 @@ const rawbank: CaseStudy = {
         "CRACKWITS supported RAWBANK in creating digital communication strategies that bring products, services and initiatives closer to audiences through engaging campaigns and content experiences.",
       ],
       media: [
-        { kind: "image", src: "/work/rawbank-meaningful-conversations-1.webp", alt: "RAWBANK digital communication mockup" },
-        { kind: "image", src: "/work/rawbank-meaningful-conversations-2.webp", alt: "RAWBANK digital communication experience" },
+        {
+          kind: "image",
+          src: "/work/rawbank-meaningful-conversations-1.webp",
+          alt: "RAWBANK digital communication mockup",
+        },
+        {
+          kind: "image",
+          src: "/work/rawbank-meaningful-conversations-2.webp",
+          alt: "RAWBANK digital communication experience",
+        },
       ],
     },
     {
@@ -89,7 +103,13 @@ const rawbank: CaseStudy = {
         "RAWBANK’s identity represents confidence, ambition and progress. Bringing that identity into digital environments required more than applying visual elements — it required creating experiences that feel consistent across every channel.",
         "From interface design and digital products to campaigns and customer interactions, we translated RAWBANK’s brand principles into a cohesive digital language.",
       ],
-      media: [{ kind: "image", src: "/work/rawbank-identity-interactions.webp", alt: "RAWBANK identity across digital interactions" }],
+      media: [
+        {
+          kind: "image",
+          src: "/work/rawbank-identity-interactions.webp",
+          alt: "RAWBANK identity across digital interactions",
+        },
+      ],
     },
   ],
   outcome:

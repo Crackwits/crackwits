@@ -1,8 +1,17 @@
 "use client";
 
-import Link from "next/link";
+import { HeaderBrand } from "@/components/HeaderBrand";
 import { useRouter } from "next/navigation";
-import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  Fragment,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { CmsImage } from "@/components/CmsImage";
 import { useSiteChrome } from "@/components/SiteChrome";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -221,7 +230,6 @@ export function HomePage({ data }: { data: HomeData }) {
       const showreelDistance = Math.max(window.innerHeight * 0.45, 320);
       const showreelProgress = Math.min(Math.max(window.scrollY / showreelDistance, 0), 1);
       root.setProperty("--showreel-width", `${60 + showreelProgress * 40}%`);
-
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -231,7 +239,7 @@ export function HomePage({ data }: { data: HomeData }) {
       document.body.classList.remove("loader-is-active");
       window.removeEventListener("scroll", onScroll);
     };
-  }, []);
+  }, [skipLoader]);
 
   useEffect(() => {
     const el = servicesRef.current;
@@ -499,19 +507,7 @@ export function HomePage({ data }: { data: HomeData }) {
       <header
         className={`header${headerCompact ? " header--compact" : ""}${headerTheme === "light" ? " header--light" : ""}${menuOpen ? " header--menu-open" : ""}`}
       >
-        <Link className="brand" href="/" aria-label="Crackwits home">
-          {header.logo && <img src={header.logo.src} alt={header.logo.alt} />}
-          {header.emblem && (
-            <img
-              className="brand-emblem-mobile"
-              src={header.emblem.src}
-              alt={header.emblem.alt}
-              onClick={() => {
-                window.location.href = "/";
-              }}
-            />
-          )}
-        </Link>
+        <HeaderBrand hardNavEmblem />
         <div className="header-actions">
           <a className="header-cta" href={header.ctaHref}>
             {header.ctaLabel}
@@ -544,15 +540,7 @@ export function HomePage({ data }: { data: HomeData }) {
           </h1>
         </div>
         <div className="showreel">
-          <video
-            src={data.showreel}
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="auto"
-            aria-label="Crackwits showreel"
-          />
+          <video src={data.showreel} autoPlay loop muted playsInline preload="auto" aria-label="Crackwits showreel" />
         </div>
       </section>
       <section
@@ -563,10 +551,7 @@ export function HomePage({ data }: { data: HomeData }) {
       >
         <p className="since-intro-eyebrow">{data.since.eyebrow}</p>
         <h2 className="since-intro-title">
-          <SplitWords
-            text={data.since.title}
-            mask
-          />
+          <SplitWords text={data.since.title} mask />
         </h2>
         <p className="since-intro-copy">
           <SplitWords text={data.since.copy} />
@@ -705,7 +690,7 @@ export function HomePage({ data }: { data: HomeData }) {
         <div className="partners-heading-clip">
           <h2 id="partners-title">{data.partners.heading}</h2>
         </div>
-        <div className="partners-carousel" aria-label="Our partners">
+        <div className="partners-carousel" role="group" aria-label="Our partners">
           <div className="partners-track partners-track--desktop">
             {[0, 1].map((copy) =>
               data.partners.items.map(({ logo, name, width, height }) => (

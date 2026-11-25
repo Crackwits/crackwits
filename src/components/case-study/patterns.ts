@@ -4,7 +4,13 @@ import type { BrandTokens } from "@/lib/cms/types";
 /** Hex colour + alpha (0–1) → 8-digit hex. */
 function alpha(hex: string, a: number) {
   const value = hex.replace("#", "");
-  const full = value.length === 3 ? value.split("").map((c) => c + c).join("") : value.slice(0, 6);
+  const full =
+    value.length === 3
+      ? value
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : value.slice(0, 6);
   return `#${full}${Math.round(a * 255)
     .toString(16)
     .padStart(2, "0")}`;

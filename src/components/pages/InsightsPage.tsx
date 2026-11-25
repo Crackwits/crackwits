@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { CmsImage } from "@/components/CmsImage";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -91,7 +98,7 @@ export function InsightsPage({ data }: { data: InsightsPageData }) {
               ))}
             </h1>
           </div>
-          <div className="work-filters" aria-label="Insight filters">
+          <div className="work-filters" role="group" aria-label="Insight filters">
             {data.filters.map((filter) => (
               <button
                 key={filter}
@@ -119,7 +126,12 @@ export function InsightsPage({ data }: { data: InsightsPageData }) {
                   style={{ "--work-card-delay": `${Math.min(index * 0.1, 0.8)}s` } as CSSProperties}
                 >
                   <div className="work-card-image">
-                    <CmsImage image={insight.image} alt="" sizes="(max-width: 767px) 100vw, 50vw" />
+                    <CmsImage
+                      image={insight.image}
+                      alt=""
+                      sizes="(max-width: 767px) 100vw, 50vw"
+                      priority={index < 2}
+                    />
                   </div>
                   <div className="work-card-meta">
                     <span className="work-card-category">{insight.category}</span>

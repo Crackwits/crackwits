@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LegalPage } from "@/components/LegalPage";
 import { getLegalPage, getSiteDefaults } from "@/lib/cms";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata } from "@/utilities/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const defaults = await getSiteDefaults();

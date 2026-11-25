@@ -62,4 +62,6 @@ if (!dryRun && renamed.size) {
 }
 
 const mb = (n) => (n / 1024 / 1024).toFixed(1) + " MB";
-console.log(`${renamed.size} images ${dryRun ? "would be converted" : "converted"}: ${mb(before)}${dryRun ? "" : " → " + mb(after)}`);
+console.log(
+  `${renamed.size} images ${dryRun ? "would be converted" : "converted"}: ${mb(before)}${dryRun ? "" : " → " + mb(after)}`,
+);

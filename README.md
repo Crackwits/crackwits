@@ -101,15 +101,15 @@ themes, white on dark), the PNG fallbacks and `apple-touch-icon.png` from
 
 2. In Vercel: **Add New → Project → Import** the repository and use:
 
-   | Setting | Value |
-   |---|---|
-   | Framework Preset | **Next.js** |
-   | Root Directory | `./` (repository root) |
-   | Build Command | `npm run build` |
-   | Output Directory | leave **empty / default** (Next.js preset; the site is a static export, `output: "export"` in `next.config.mjs`) |
-   | Install Command | `npm install` |
-   | Node.js Version | 20.x |
-   | Environment Variables | none required (optional ones in `.env.example`) |
+   | Setting               | Value                                                                                                            |
+   | --------------------- | ---------------------------------------------------------------------------------------------------------------- |
+   | Framework Preset      | **Next.js**                                                                                                      |
+   | Root Directory        | `./` (repository root)                                                                                           |
+   | Build Command         | `npm run build`                                                                                                  |
+   | Output Directory      | leave **empty / default** (Next.js preset; the site is a static export, `output: "export"` in `next.config.mjs`) |
+   | Install Command       | `npm install`                                                                                                    |
+   | Node.js Version       | 20.x                                                                                                             |
+   | Environment Variables | none required (optional ones in `.env.example`)                                                                  |
 
    `vercel.json` pins the framework, install and build commands, so the
    defaults Vercel detects already match this table.

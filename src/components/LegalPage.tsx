@@ -1,5 +1,6 @@
 "use client";
 
+import { HeaderBrand } from "@/components/HeaderBrand";
 import Link from "next/link";
 import { useState } from "react";
 import { MenuOverlay } from "@/components/SiteHeader";
@@ -20,10 +21,7 @@ export function LegalPage({ title, intro, updated, sections }: LegalDocument) {
   return (
     <main className="site is-loaded legal-page">
       <header className={`header work-header header--light${menuOpen ? " header--menu-open" : ""}`}>
-        <Link className="brand" href="/" aria-label="Crackwits home">
-          {header.logo && <img src={header.logo.src} alt={header.logo.alt} />}
-          {header.emblem && <img className="brand-emblem-mobile" src={header.emblem.src} alt={header.emblem.alt} />}
-        </Link>
+        <HeaderBrand />
         <div className="header-actions">
           <Link className="header-cta" href={header.ctaHref}>
             {header.ctaLabel}
@@ -52,7 +50,9 @@ export function LegalPage({ title, intro, updated, sections }: LegalDocument) {
           {sections.map((section) => (
             <section key={section.heading} className="legal-section">
               <h2>{section.heading}</h2>
-              {section.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+              {section.paragraphs.map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
               {section.bullets.length > 0 && (
                 <ul className={section.compactBullets ? "legal-list--compact" : undefined}>
                   {section.bullets.map((bullet, index) => (

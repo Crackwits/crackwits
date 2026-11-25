@@ -1,9 +1,9 @@
-// Regenerates src/content/case-studies/index.ts from the files in that folder,
+// Regenerates src/seed/legacy/case-studies/index.ts from the files in that folder,
 // so adding a case study is just dropping a new `<slug>.ts` file in.
 import { readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const dir = join(import.meta.dirname, "../src/content/case-studies");
+const dir = join(import.meta.dirname, "../src/seed/legacy/case-studies");
 const files = readdirSync(dir)
   .filter((f) => f.endsWith(".ts") && f !== "index.ts")
   .sort();

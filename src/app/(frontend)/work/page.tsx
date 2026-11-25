@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { WorkPage } from "@/components/pages/WorkPage";
 import { getWorkPage, getSiteDefaults } from "@/lib/cms";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata } from "@/utilities/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [data, defaults] = await Promise.all([getWorkPage(), getSiteDefaults()]);

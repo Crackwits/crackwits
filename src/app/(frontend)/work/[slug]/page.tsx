@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { CaseStudyPage } from "@/components/case-study/CaseStudyPage";
 import { getCaseStudy, getCaseStudySlugs, getSiteDefaults, requireCaseStudy } from "@/lib/cms";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata } from "@/utilities/seo";
 
 type Params = { slug: string };
 
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const defaults = await getSiteDefaults();
   return buildMetadata({
     meta: { ...study.meta, title: study.meta.title ?? `${study.name} — Case Study | ${defaults.siteName}` },
-        siteName: defaults.siteName,
+    siteName: defaults.siteName,
     defaultTitle: defaults.title,
     defaultDescription: study.subtitle,
     defaultImage: study.cover.image,

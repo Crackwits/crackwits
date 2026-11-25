@@ -48,7 +48,11 @@ const illicocash: CaseStudy = {
         "The relaunch began with the brand itself. CRACKWITS uplifted the logo, introduced a brand character, refined the colours and drew a new set of icons, then captured it all in a guideline so every channel speaks the same way. The redesigned app carries that identity into a mobile-first interface, where each service has its own clear tile and the yellow accents stay legible in bright daylight.",
       ],
       media: [
-        { kind: "image", src: "/work/illicocash.webp", alt: "ILLICOCASH app home screen with service tiles and promotional banner" },
+        {
+          kind: "image",
+          src: "/work/illicocash.webp",
+          alt: "ILLICOCASH app home screen with service tiles and promotional banner",
+        },
         {
           kind: "image",
           src: "/case-studies/illicocash/lead.webp",

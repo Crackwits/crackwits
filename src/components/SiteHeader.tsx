@@ -1,5 +1,6 @@
 "use client";
 
+import { HeaderBrand } from "@/components/HeaderBrand";
 import Link from "next/link";
 import { useSiteChrome } from "@/components/SiteChrome";
 import { useMenuBodyClass } from "@/lib/useInView";
@@ -20,10 +21,7 @@ export function SiteHeader({ variant = "header--light", ctaHref, menuOpen, setMe
   return (
     <>
       <header className={`header work-header ${variant}${menuOpen ? " header--menu-open" : ""}`}>
-        <Link className="brand" href="/" aria-label="Crackwits home">
-          {header.logo && <img src={header.logo.src} alt={header.logo.alt} />}
-          {header.emblem && <img className="brand-emblem-mobile" src={header.emblem.src} alt={header.emblem.alt} />}
-        </Link>
+        <HeaderBrand />
         <div className="header-actions">
           <Link className="header-cta" href={ctaHref ?? header.ctaHref}>
             {header.ctaLabel}
@@ -58,9 +56,16 @@ export function MenuOverlay({ open, onClose }: { open: boolean; onClose: () => v
         </button>
         <div className="menu-left">
           <div className="menu-emblem" aria-hidden="true">
-            {header.emblem && <img src={header.emblem.src} alt="" />}
+            {header.emblem && (
+              <img
+                src={header.emblem.src}
+                alt=""
+                width={header.emblem.width ?? undefined}
+                height={header.emblem.height ?? undefined}
+              />
+            )}
           </div>
-          <div className="menu-socials" aria-label="Social links">
+          <div className="menu-socials" role="group" aria-label="Social links">
             {settings.socials.map(({ label, url, icon }) => (
               <a key={label} className="menu-social-link" href={url} aria-label={label}>
                 <img src={icon.src} alt="" />

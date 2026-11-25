@@ -48,7 +48,11 @@ const mylkMaam: CaseStudy = {
         "The strategy started from the brand’s core values and big idea: wholesome food made with a mother’s care. We introduced MYLK MA’AM through a sequence of teasers and reveals that built curiosity before launch, then kept the conversation going with content that explains the benefits of plant-based mylk — speaking to a selective audience on each channel while setting the brand apart from competitors offering similar products locally.",
       ],
       media: [
-        { kind: "image", src: "/work/milkman.webp", alt: "Three MYLK MA’AM bottles on a terrazzo tray in morning light" },
+        {
+          kind: "image",
+          src: "/work/milkman.webp",
+          alt: "Three MYLK MA’AM bottles on a terrazzo tray in morning light",
+        },
         {
           kind: "image",
           src: "/case-studies/mylk-maam/lead.webp",

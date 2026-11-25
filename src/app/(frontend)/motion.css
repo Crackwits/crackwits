@@ -558,10 +558,18 @@ section.hero {
   transition-delay: var(--card-delay, 0s);
 }
 
-.about-approach-circles span:nth-child(1) { --ci: 0; }
-.about-approach-circles span:nth-child(2) { --ci: 1; }
-.about-approach-circles span:nth-child(3) { --ci: 2; }
-.about-approach-circles span:nth-child(4) { --ci: 3; }
+.about-approach-circles span:nth-child(1) {
+  --ci: 0;
+}
+.about-approach-circles span:nth-child(2) {
+  --ci: 1;
+}
+.about-approach-circles span:nth-child(3) {
+  --ci: 2;
+}
+.about-approach-circles span:nth-child(4) {
+  --ci: 3;
+}
 
 /* Circles in a 2-column grid, always two rows tall so every card's copy
    lines up. AboutPage moves them a cell at a time via `translate`. */
@@ -777,10 +785,18 @@ section.hero {
   }
 }
 
-.services-section .service-details-inner span:nth-child(1) { --detail-i: 0; }
-.services-section .service-details-inner span:nth-child(2) { --detail-i: 1; }
-.services-section .service-details-inner span:nth-child(3) { --detail-i: 2; }
-.services-section .service-details-inner span:nth-child(4) { --detail-i: 3; }
+.services-section .service-details-inner span:nth-child(1) {
+  --detail-i: 0;
+}
+.services-section .service-details-inner span:nth-child(2) {
+  --detail-i: 1;
+}
+.services-section .service-details-inner span:nth-child(3) {
+  --detail-i: 2;
+}
+.services-section .service-details-inner span:nth-child(4) {
+  --detail-i: 3;
+}
 
 .services-section .service-row.is-active .service-details-inner span {
   animation: service-detail-in 0.7s var(--motion-ease) both;

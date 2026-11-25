@@ -1,5 +1,5 @@
 // Builds REVIEW.md — the checklist of every draft assumption and AI placeholder
-// image across the case studies — from src/content/case-studies/*.ts.
+// image across the case studies — from src/seed/legacy/case-studies/*.ts.
 import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
 import ts from "typescript";
 
 const root = join(import.meta.dirname, "..");
-const dir = join(root, "src/content/case-studies");
+const dir = join(root, "src/seed/legacy/case-studies");
 const out = mkdtempSync(join(tmpdir(), "cw-review-"));
 
 const studies = [];
@@ -39,7 +39,7 @@ const lines = [
   "",
 ];
 for (const s of drafts) {
-  lines.push(`## ${s.name} — \`src/content/case-studies/${s.slug}.ts\``, "");
+  lines.push(`## ${s.name} — \`src/seed/legacy/case-studies/${s.slug}.ts\``, "");
   lines.push("**Assumptions to verify**", "");
   for (const item of s.review) lines.push(`- [ ] ${item}`);
   lines.push("", "**Metrics** — all shown as “—” until real figures are supplied:", "");

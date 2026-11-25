@@ -48,7 +48,11 @@ const trsPolymers: CaseStudy = {
         "The art direction treats granulate the way a luxury brand treats its product: macro photography, deep carbon blacks and one line of lime light tracing the curve of a tyre. The arcs drawn from that curve became the graphic device used across every application, so the brand keeps the shape of the material it starts from.",
       ],
       media: [
-        { kind: "image", src: "/selected-work/trs-polymers.webp", alt: "TRS Polymers out-of-home poster in a metro corridor" },
+        {
+          kind: "image",
+          src: "/selected-work/trs-polymers.webp",
+          alt: "TRS Polymers out-of-home poster in a metro corridor",
+        },
         {
           kind: "image",
           src: "/case-studies/trs-polymers/lead.webp",

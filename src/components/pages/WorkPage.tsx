@@ -20,7 +20,8 @@ export function WorkPage({ data }: { data: WorkPageData }) {
   const footerRef = useRef<HTMLElement | null>(null);
   const gridRef = useRef<HTMLDivElement | null>(null);
 
-  const visibleBrands = activeFilter === "ALL" ? data.brands : data.brands.filter((brand) => brand.category === activeFilter);
+  const visibleBrands =
+    activeFilter === "ALL" ? data.brands : data.brands.filter((brand) => brand.category === activeFilter);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -120,11 +121,7 @@ export function WorkPage({ data }: { data: WorkPageData }) {
       >
         View
       </span>
-      <SiteHeader
-        variant={darkImageUnderHeader ? "" : "header--light"}
-        menuOpen={menuOpen}
-        setMenuOpen={setMenuOpen}
-      />
+      <SiteHeader variant={darkImageUnderHeader ? "" : "header--light"} menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
       <section className={`work-hero${heroVisible ? " is-visible" : ""}`} aria-labelledby="work-title">
         <div className="work-container">
           <div className="work-intro">
@@ -171,6 +168,8 @@ export function WorkPage({ data }: { data: WorkPageData }) {
                       image={brand.thumbnail}
                       alt={`${brand.name} project`}
                       sizes="(max-width: 767px) 100vw, 50vw"
+                      // The first row is above the fold: load it eagerly so the page's largest image appears quickly.
+                      priority={index < 2}
                     />
                     <CmsImage
                       className="work-card-image-hover"

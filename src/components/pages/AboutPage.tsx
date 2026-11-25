@@ -1,5 +1,6 @@
 "use client";
 
+import { HeaderBrand } from "@/components/HeaderBrand";
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { CmsImage } from "@/components/CmsImage";
@@ -22,9 +23,21 @@ const COUNT_STAGGER_MS = 120;
  */
 type Cell = [number, number];
 const CIRCLE_PATHS: Cell[][] = [
-  [[1, 0], [0, 0]],
-  [[1, 0], [0, 1], [0, 0]],
-  [[1, 1], [0, 0], [0, 1], [1, 0]],
+  [
+    [1, 0],
+    [0, 0],
+  ],
+  [
+    [1, 0],
+    [0, 1],
+    [0, 0],
+  ],
+  [
+    [1, 1],
+    [0, 0],
+    [0, 1],
+    [1, 0],
+  ],
 ];
 const CIRCLE_STEP_MS = 1000;
 
@@ -224,9 +237,12 @@ export function AboutPage({ data }: { data: AboutData }) {
     const touch = !window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     const cleanups = players.map((player) => {
       if (touch) {
-        const observer = new IntersectionObserver(([entry]) => (entry.isIntersecting ? player.start() : player.stop()), {
-          threshold: 0.4,
-        });
+        const observer = new IntersectionObserver(
+          ([entry]) => (entry.isIntersecting ? player.start() : player.stop()),
+          {
+            threshold: 0.4,
+          },
+        );
         observer.observe(player.card);
         return () => observer.disconnect();
       }
@@ -349,17 +365,7 @@ export function AboutPage({ data }: { data: AboutData }) {
       <header
         className={`header about-header${lightTransitioned ? " header--light" : ""}${menuOpen ? " header--menu-open" : ""}`}
       >
-        <Link className="brand" href="/" aria-label="Crackwits home">
-          <img src={header.logo?.src} alt={header.logo?.alt} />
-          <img
-            className="brand-emblem-mobile"
-            src={header.emblem?.src}
-            alt={header.emblem?.alt}
-            onClick={() => {
-              window.location.href = "/";
-            }}
-          />
-        </Link>
+        <HeaderBrand hardNavEmblem />
         <div className="header-actions">
           <Link className="header-cta" href={header.ctaHref}>
             {header.ctaLabel}
@@ -598,7 +604,7 @@ export function AboutPage({ data }: { data: AboutData }) {
             ))}
           </div>
 
-          <div className="about-lead-team-mobile-list" aria-label="Crackwits team members">
+          <div className="about-lead-team-mobile-list" role="group" aria-label="Crackwits team members">
             {team.map(({ name, role, nickname: notable, photo }) => (
               <div
                 key={name}
@@ -647,19 +653,13 @@ export function AboutPage({ data }: { data: AboutData }) {
                 />
               ))}
             </h2>
-            <p className="about-commitment-support">
-              {commitment.support}
-            </p>
+            <p className="about-commitment-support">{commitment.support}</p>
             <Link className="about-commitment-cta" href={commitment.ctaHref}>
               {commitment.ctaLabel}
             </Link>
           </div>
           <figure className="about-commitment-visual">
-            <img
-              className="commitment-image"
-              src={commitment.image?.src}
-              alt={commitment.image?.alt}
-            />
+            <img className="commitment-image" src={commitment.image?.src} alt={commitment.image?.alt} />
           </figure>
         </section>
 

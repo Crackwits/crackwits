@@ -49,7 +49,7 @@ export function ServicesPage({ data }: { data: ServicesPageData }) {
     articles.forEach((article) => observer.observe(article));
     setHeroVisible(true);
     return () => observer.disconnect();
-  }, []);
+  }, [services]);
 
   // One-shot reveal of the industries section.
   useEffect(() => {
@@ -157,7 +157,7 @@ export function ServicesPage({ data }: { data: ServicesPageData }) {
                 </p>
               </div>
               <div className="services-page-media">
-                <div className="services-page-tags" aria-label={`${service.title} services`}>
+                <div className="services-page-tags" role="group" aria-label={`${service.title} services`}>
                   {service.tags.map((tag, tagIndex) => (
                     <span key={tag} style={{ "--tag-i": tagIndex } as CSSProperties}>
                       {tag}

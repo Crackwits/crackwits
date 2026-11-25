@@ -1,4 +1,4 @@
-import { siteUrl } from '@/lib/siteUrl'
+import { siteUrl } from "@/utilities/siteUrl";
 
 /** Short orientation panel above the dashboard cards. */
 export default function BeforeDashboard() {
@@ -23,5 +23,5 @@ export default function BeforeDashboard() {
         Open the live site ↗
       </a>
     </section>
-  )
+  );
 }

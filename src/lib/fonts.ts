@@ -1,4 +1,4 @@
-import type { BoardTypeface } from "@/content/types";
+import type { BoardTypeface } from "@/lib/cms/types";
 
 // Self-hosted (@fontsource) typefaces for code-built brand boards. The CSS is
 // imported by the case-study page only, and each font file is fetched by the

@@ -5,5 +5,5 @@ export default function Logo() {
       <img className="cw-logo__light" src="/footer-attached-logo.png" alt="Crackwits" width={240} height={27} />
       <img className="cw-logo__dark" src="/crackwits-logo.png" alt="Crackwits" width={240} height={46} />
     </span>
-  )
+  );
 }

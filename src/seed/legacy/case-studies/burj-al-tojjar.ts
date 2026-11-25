@@ -48,7 +48,11 @@ const burjAlTojjar: CaseStudy = {
         "The emblem had to stand for the tower, the business it houses and the clients it brings together. We explored directions drawn from the building’s sleek, luxurious form and from modern Arabic calligraphy, and fused Latin and Arabic letterforms into a single geometric mark. Simple in outline and refined in detail, it reflects both the structure and the calibre of business inside it.",
       ],
       media: [
-        { kind: "image", src: "/work/burj-al-tojjar.webp", alt: "Burj Al Tojjar emblem engraved on brushed gold plates" },
+        {
+          kind: "image",
+          src: "/work/burj-al-tojjar.webp",
+          alt: "Burj Al Tojjar emblem engraved on brushed gold plates",
+        },
         {
           kind: "image",
           src: "/case-studies/burj-al-tojjar/lead.webp",

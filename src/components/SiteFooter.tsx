@@ -34,7 +34,15 @@ export function SiteFooter({ footerRef, visible = false }: { footerRef?: Ref<HTM
         </div>
       </div>
       <div className="custom-footer-wordmark" aria-hidden="true">
-        {footer.wordmark && <img className="custom-footer-logo-base" src={footer.wordmark.src} alt="" />}
+        {footer.wordmark && (
+          <img
+            className="custom-footer-logo-base"
+            src={footer.wordmark.src}
+            alt=""
+            width={footer.wordmark.width ?? undefined}
+            height={footer.wordmark.height ?? undefined}
+          />
+        )}
       </div>
       <div className="custom-footer-legal">
         <div className="custom-footer-legal-left">

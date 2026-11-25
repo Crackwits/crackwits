@@ -14,24 +14,24 @@ $blue: #106fb6;
 $dark-bg: #191719;
 
 @font-face {
-  font-family: 'URW Geometric';
-  src: url('/fonts/URWGeometricLight.otf') format('opentype');
+  font-family: "URW Geometric";
+  src: url("/fonts/URWGeometricLight.otf") format("opentype");
   font-weight: 100 300;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'URW Geometric';
-  src: url('/fonts/URWGeometricRegular.otf') format('opentype');
+  font-family: "URW Geometric";
+  src: url("/fonts/URWGeometricRegular.otf") format("opentype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'URW Geometric';
-  src: url('/fonts/URWGeometricMedium.otf') format('opentype');
+  font-family: "URW Geometric";
+  src: url("/fonts/URWGeometricMedium.otf") format("opentype");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -39,16 +39,16 @@ $dark-bg: #191719;
 
 // 600 and anything heavier use SemiBold, the heaviest weight the brand allows.
 @font-face {
-  font-family: 'URW Geometric';
-  src: url('/fonts/URWGeometricSemiBold.otf') format('opentype');
+  font-family: "URW Geometric";
+  src: url("/fonts/URWGeometricSemiBold.otf") format("opentype");
   font-weight: 600 900;
   font-style: normal;
   font-display: swap;
 }
 
 :root {
-  --font-body: 'URW Geometric', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-serif: 'URW Geometric', system-ui, sans-serif;
+  --font-body: "URW Geometric", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "URW Geometric", system-ui, sans-serif;
   --cw-ink: #{$ink};
   --cw-paper: #{$paper};
   --cw-ash: #{$ash};
@@ -57,7 +57,7 @@ $dark-bg: #191719;
 
 // ---- Light theme ---------------------------------------------------------
 // Elevation 0 (page) is white, 1000 (text) is ink; warm greys in between.
-html[data-theme='light'] {
+html[data-theme="light"] {
   @for $i from 0 through 20 {
     --theme-elevation-#{$i * 50}: #{mix($ink, #ffffff, $i * 5%)};
   }
@@ -72,7 +72,7 @@ html[data-theme='light'] {
 }
 
 // ---- Dark theme ----------------------------------------------------------
-html[data-theme='dark'] {
+html[data-theme="dark"] {
   @for $i from 0 through 20 {
     --theme-elevation-#{$i * 50}: #{mix($paper, $dark-bg, $i * 5%)};
   }
@@ -179,7 +179,7 @@ a {
   display: none;
 }
 
-html[data-theme='dark'] {
+html[data-theme="dark"] {
   .cw-logo img.cw-logo__light,
   .cw-icon img.cw-icon__light {
     display: none;
@@ -200,7 +200,7 @@ html[data-theme='dark'] {
 
   // Brand "Mosaic": the exact scalene triangle (0,0) (75.6,37.2) (46.3,101), as a quiet backdrop.
   &::before {
-    content: '';
+    content: "";
     position: absolute;
     z-index: -1;
     right: -4vw;
@@ -290,7 +290,9 @@ html[data-theme='dark'] {
   font-weight: 500;
   color: var(--theme-text);
   text-decoration: none;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
 
   &:hover,
   &:focus-visible {

@@ -6,15 +6,15 @@ questions).
 
 ## At a glance
 
-| | |
-|---|---|
-| Live site | https://crackwits.vercel.app (Vercel project `crackwits`, account `iqramoin-4640`) |
-| Source | https://github.com/iqramoin-web/crackwits (branch `main`) |
-| Deploys | Automatic: every push to `main` is built and published by Vercel (≈1–2 min) |
-| Stack | Next.js 15 (App Router) · React 19 · TypeScript · static export to `out/` |
-| Node | 20 (see `.nvmrc`; ≥ 18.18 works) |
-| Env vars | None required. Optional: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_HIDE_DRAFT_MARKERS` (see `.env.example`) |
-| Backend | None. The site is fully static; the contact form opens a `mailto:` |
+|           |                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------ |
+| Live site | https://crackwits.vercel.app (Vercel project `crackwits`, account `iqramoin-4640`)                     |
+| Source    | https://github.com/iqramoin-web/crackwits (branch `main`)                                              |
+| Deploys   | Automatic: every push to `main` is built and published by Vercel (≈1–2 min)                            |
+| Stack     | Next.js 15 (App Router) · React 19 · TypeScript · static export to `out/`                              |
+| Node      | 20 (see `.nvmrc`; ≥ 18.18 works)                                                                       |
+| Env vars  | None required. Optional: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_HIDE_DRAFT_MARKERS` (see `.env.example`) |
+| Backend   | None. The site is fully static; the contact form opens a `mailto:`                                     |
 
 Access to GitHub and Vercel has to be granted by the owner (GitHub account
 `iqramoin-web`): add the developer as a collaborator on the repository and as
@@ -85,17 +85,17 @@ animate `translate`, `scale` or `clip-path`, which those rules don't touch
 
 ## Motion and interaction (where to find each effect)
 
-| Effect | Where |
-|---|---|
-| Hello loader (first visit only) | `HomePage.tsx`, `lib/siteSession.ts` |
-| Page-change curtain | `components/PageTransition.tsx`, motion.css §4 |
-| Word-by-word heading reveal (sitewide) | `components/HeadingWordReveal.tsx`, motion.css §5 |
-| Section fade-ups | `components/RevealOnScroll.tsx`, motion.css §3 |
-| Dark ↔ light colour change (Home, About) | `lib/themeLine.ts`, motion.css §15 |
-| Work card hover image | `WorkPage.tsx`, motion.css §16 |
-| Opening a case study from a card | `lib/viewTransitionNav.ts`, motion.css §16 |
-| About approach circles | `AboutPage.tsx` (`CIRCLE_PATHS`), motion.css §9 |
-| Partner logo marquee | `HomePage.tsx` (`PARTNER_LOGOS`), motion.css §10 |
+| Effect                                   | Where                                             |
+| ---------------------------------------- | ------------------------------------------------- |
+| Hello loader (first visit only)          | `HomePage.tsx`, `lib/siteSession.ts`              |
+| Page-change curtain                      | `components/PageTransition.tsx`, motion.css §4    |
+| Word-by-word heading reveal (sitewide)   | `components/HeadingWordReveal.tsx`, motion.css §5 |
+| Section fade-ups                         | `components/RevealOnScroll.tsx`, motion.css §3    |
+| Dark ↔ light colour change (Home, About) | `lib/themeLine.ts`, motion.css §15                |
+| Work card hover image                    | `WorkPage.tsx`, motion.css §16                    |
+| Opening a case study from a card         | `lib/viewTransitionNav.ts`, motion.css §16        |
+| About approach circles                   | `AboutPage.tsx` (`CIRCLE_PATHS`), motion.css §9   |
+| Partner logo marquee                     | `HomePage.tsx` (`PARTNER_LOGOS`), motion.css §10  |
 
 Every effect respects `prefers-reduced-motion`.
 

@@ -5,14 +5,7 @@
  */
 
 export type Category =
-  | "F&B"
-  | "ENTERTAINMENT"
-  | "FINANCE"
-  | "REAL ESTATE"
-  | "INDUSTRIAL"
-  | "HEALTHCARE"
-  | "RETAIL"
-  | "HOME SERVICES";
+  "F&B" | "ENTERTAINMENT" | "FINANCE" | "REAL ESTATE" | "INDUSTRIAL" | "HEALTHCARE" | "RETAIL" | "HOME SERVICES";
 
 /** Typefaces available to code-built brand boards (loaded in `lib/fonts.ts`). */
 export type BoardTypeface =

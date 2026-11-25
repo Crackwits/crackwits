@@ -48,7 +48,11 @@ const tobysEstate: CaseStudy = {
         "Specialty coffee can feel intimidating: origins, roast profiles, brew ratios. The campaign idea flips that around. “Specialty Coffee, Simplified.” pairs a heavy condensed headline with a light serif counterpoint, setting up the tension between serious craft and an easy experience, and making it the backbone of every execution.",
       ],
       media: [
-        { kind: "image", src: "/work/tobys-estate.webp", alt: "Toby’s Estate “Specialty Coffee, Simplified.” print advertisement" },
+        {
+          kind: "image",
+          src: "/work/tobys-estate.webp",
+          alt: "Toby’s Estate “Specialty Coffee, Simplified.” print advertisement",
+        },
         {
           kind: "image",
           src: "/case-studies/tobys-estate/lead.webp",

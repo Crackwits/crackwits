@@ -1,7 +1,8 @@
 "use client";
 
 import Script from "next/script";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { useInView } from "@/lib/useInView";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import type { BriefFormData } from "@/lib/cms/types";
@@ -20,27 +21,10 @@ export function BriefUsPage({ data }: { data: BriefFormData }) {
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState("");
-  const footerRef = useRef<HTMLElement | null>(null);
-  const [footerVisible, setFooterVisible] = useState(false);
+  const [footerRef, footerVisible] = useInView<HTMLElement>(0.16);
 
   useEffect(() => {
     setHeroVisible(true);
-  }, []);
-
-  useEffect(() => {
-    const footer = footerRef.current;
-    if (!footer) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setFooterVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.16 },
-    );
-    observer.observe(footer);
-    return () => observer.disconnect();
   }, []);
 
   const toggleService = (service: string) =>

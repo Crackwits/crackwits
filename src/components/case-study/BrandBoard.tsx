@@ -13,7 +13,11 @@ export function BrandBoard({ name, tokens, images }: { name: string; tokens: Bra
   const [photoA, photoB = photoA] = images;
 
   return (
-    <figure className="cs-board" role="img" aria-label={`${name} brand system: logo, typography, colour palette and graphic language`}>
+    <figure
+      className="cs-board"
+      role="img"
+      aria-label={`${name} brand system: logo, typography, colour palette and graphic language`}
+    >
       <div className="cs-board-grid">
         <div className="cs-board-tile cs-board-photo cs-board-photo--a">
           <img src={photoA?.src} alt="" loading="lazy" decoding="async" />

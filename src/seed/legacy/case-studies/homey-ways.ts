@@ -48,7 +48,11 @@ const homeyWays: CaseStudy = {
         "Market research produced a shortlist of names, and HOMEY WAYS won by turning the core business into something witty yet distinctive. The identity sets the name in a stylised wordmark with fresh, bright colours and room for a tailor-made brand mark, while a family of small icons gives every service its own recognisable tile — seen here on the app’s friendly home screen.",
       ],
       media: [
-        { kind: "image", src: "/work/homey-ways.webp", alt: "HOMEY WAYS app home screen with illustrated service categories" },
+        {
+          kind: "image",
+          src: "/work/homey-ways.webp",
+          alt: "HOMEY WAYS app home screen with illustrated service categories",
+        },
         {
           kind: "image",
           src: "/case-studies/homey-ways/lead.webp",
