@@ -4,7 +4,7 @@ import config from "@payload-config";
 import { z } from "zod";
 
 import { getBriefForm } from "@/lib/cms";
-import { env, features, hrRecipients } from "@/lib/env";
+import { env, features, hrRecipients, isAllowedOrigin } from "@/lib/env";
 import { clientIp, rateLimit } from "@/utilities/rateLimit";
 
 export const runtime = "nodejs";
@@ -63,7 +63,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
   // Same-site only: a browser always sends Origin on cross-origin POSTs.
   const origin = request.headers.get("origin");
-  if (origin && origin !== env.NEXT_PUBLIC_SITE_URL) return json({ error: "Forbidden" }, 403);
+  if (origin && !isAllowedOrigin(origin)) return json({ error: "Forbidden" }, 403);
   if (!request.headers.get("content-type")?.startsWith("application/json"))
     return json({ error: "Unsupported request" }, 415);
 

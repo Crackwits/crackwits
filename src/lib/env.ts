@@ -122,6 +122,29 @@ export const features = {
   turnstile: Boolean(env.TURNSTILE_SECRET_KEY),
 } as const;
 
+/** The site itself plus anything listed in ALLOWED_ORIGINS. Used for CORS/CSRF and the contact form. */
+export const allowedOrigins: string[] = [
+  env.NEXT_PUBLIC_SITE_URL,
+  ...(env.ALLOWED_ORIGINS?.split(",")
+    .map((value) => value.trim().replace(/\/+$/, ""))
+    .filter(Boolean) ?? []),
+];
+
+/**
+ * Whether a browser `Origin` header may call our endpoints. Besides the list above, any localhost
+ * origin is accepted outside production, so the dev server works on whichever port Next picks.
+ */
+export function isAllowedOrigin(origin: string): boolean {
+  if (allowedOrigins.includes(origin)) return true;
+  if (env.NODE_ENV === "production") return false;
+  try {
+    const { hostname } = new URL(origin);
+    return hostname === "localhost" || hostname === "127.0.0.1";
+  } catch {
+    return false;
+  }
+}
+
 /** Sender address of outgoing email: SMTP_FROM, or the SMTP login when that is an email address. */
 export const smtpFrom: string = env.SMTP_FROM ?? env.SMTP_USER ?? "";
 

@@ -19,18 +19,11 @@ import { Insights } from "./collections/Insights";
 import { Industries, LegalPages, Partners, Services, TeamMembers, Testimonials } from "./collections/simple";
 import { Users } from "./collections/Users";
 import { allGlobals } from "./globals";
-import { env, features, smtpFrom } from "./lib/env";
+import { allowedOrigins, env, features, smtpFrom } from "./lib/env";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const origin = env.NEXT_PUBLIC_SITE_URL;
-// The site is always allowed; ALLOWED_ORIGINS adds more (e.g. a staging domain).
-const allowedOrigins = [
-  origin,
-  ...(env.ALLOWED_ORIGINS?.split(",")
-    .map((value) => value.trim())
-    .filter(Boolean) ?? []),
-];
 
 export default buildConfig({
   secret: env.PAYLOAD_SECRET,

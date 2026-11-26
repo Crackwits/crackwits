@@ -340,12 +340,13 @@ Run `npm audit --omit=dev` regularly and update Next.js/Payload promptly.
 
 ## 10. Troubleshooting
 
-| Symptom                                        | Fix                                                                                                 |
-| ---------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `Invalid environment configuration` on start   | The listed variable is missing or malformed; see section 2.                                         |
-| Admin login does nothing / 403                 | The browser origin is not `NEXT_PUBLIC_SITE_URL` or in `ALLOWED_ORIGINS` (a different port counts). |
-| `payload` CLI fails with `Illegal constructor` | Needs `"type": "module"` in `package.json` (already set); use Node 20/22.                           |
-| `EBUSY`/`EPERM` on `npm install` (Windows)     | Stop `npm run dev` first; it locks Next's compiler binary.                                          |
-| Build fails with a database/connection error   | `next build` needs the database (see Deployment).                                                   |
-| Pages show old content after an edit           | Only published content is shown; save with **Publish**, not just draft.                             |
-| Images 404 locally after cloning               | Run `npm run seed` (uploads live in the database and `./media`, not in git).                        |
+| Symptom                                        | Fix                                                                                                                                                                                              |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Invalid environment configuration` on start   | The listed variable is missing or malformed; see section 2.                                                                                                                                      |
+| Admin login does nothing / 403                 | The browser origin is not `NEXT_PUBLIC_SITE_URL` or in `ALLOWED_ORIGINS` (a different port counts).                                                                                              |
+| Contact form says "Forbidden" (403)            | The page origin is not `NEXT_PUBLIC_SITE_URL` or in `ALLOWED_ORIGINS`. Locally any `localhost`/`127.0.0.1` port is accepted; on a server add the extra domain (e.g. `www`) to `ALLOWED_ORIGINS`. |
+| `payload` CLI fails with `Illegal constructor` | Needs `"type": "module"` in `package.json` (already set); use Node 20/22.                                                                                                                        |
+| `EBUSY`/`EPERM` on `npm install` (Windows)     | Stop `npm run dev` first; it locks Next's compiler binary.                                                                                                                                       |
+| Build fails with a database/connection error   | `next build` needs the database (see Deployment).                                                                                                                                                |
+| Pages show old content after an edit           | Only published content is shown; save with **Publish**, not just draft.                                                                                                                          |
+| Images 404 locally after cloning               | Run `npm run seed` (uploads live in the database and `./media`, not in git).                                                                                                                     |
