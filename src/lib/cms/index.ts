@@ -48,6 +48,12 @@ const toMeta = (meta: MetaSource): Meta => ({
 });
 
 /**
+ * Cached results outlive deployments, so an entry written by older code can lack fields the current code
+ * expects. Bump this whenever a loader's output shape changes (new or renamed fields in the view-models).
+ */
+const CACHE_VERSION = "v2";
+
+/**
  * Runs a CMS query. Published content is cached under the given tags and
  * refreshed on demand by the Payload `afterChange` hooks; with Draft Mode on
  * (admin preview) the query bypasses the cache and returns drafts.
@@ -55,7 +61,7 @@ const toMeta = (meta: MetaSource): Meta => ({
 async function run<T>(key: string, tags: string[], query: (draft: boolean) => Promise<T>): Promise<T> {
   const { isEnabled } = await draftMode();
   if (isEnabled) return query(true);
-  return unstable_cache(() => query(false), ["cms", key], { tags: [CMS_TAG, ...tags] })();
+  return unstable_cache(() => query(false), ["cms", CACHE_VERSION, key], { tags: [CMS_TAG, ...tags] })();
 }
 
 const client = () => getPayload({ config });
@@ -292,7 +298,7 @@ const publishedSlugs = (collection: "case-studies" | "pages" | "insights", key: 
       ).find({ collection, depth: 0, limit: 500, pagination: false, select: { slug: true } });
       return result.docs.flatMap((doc) => (doc.slug ? [doc.slug] : []));
     },
-    ["cms", key],
+    ["cms", CACHE_VERSION, key],
     { tags: [CMS_TAG, collection] },
   )();
 
@@ -512,6 +518,10 @@ export const getBriefForm = (): Promise<BriefFormData> =>
       submitLabel: form.submitLabel,
       sentLabel: form.sentLabel,
       successMessage: form.successMessage,
+      sendingMessage: form.sendingMessage ?? "Sending your brief…",
+      thankYouTitle: form.thankYouTitle ?? "Thank you.",
+      errorTitle: form.errorTitle ?? "Something went wrong.",
+      sendAnotherLabel: form.sendAnotherLabel ?? "Send another brief",
       meta: toMeta(form.meta),
     };
   });

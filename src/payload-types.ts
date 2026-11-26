@@ -2521,6 +2521,10 @@ export interface BriefForm {
   submitLabel: string;
   sentLabel: string;
   successMessage: string;
+  sendingMessage?: string | null;
+  thankYouTitle?: string | null;
+  errorTitle?: string | null;
+  sendAnotherLabel?: string | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -2930,6 +2934,10 @@ export interface BriefFormSelect<T extends boolean = true> {
   submitLabel?: T;
   sentLabel?: T;
   successMessage?: T;
+  sendingMessage?: T;
+  thankYouTitle?: T;
+  errorTitle?: T;
+  sendAnotherLabel?: T;
   meta?:
     | T
     | {

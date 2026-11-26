@@ -13,6 +13,7 @@ import "./site.css";
 import "./case-study.css";
 import "./motion.css";
 import "./article.css";
+import "./brief-status.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const defaults = await getSiteDefaults();

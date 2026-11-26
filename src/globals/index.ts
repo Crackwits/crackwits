@@ -307,6 +307,21 @@ const BriefForm = make({
       ],
     },
     { name: "successMessage", type: "text", required: true },
+    // Form states. Optional in the database so existing content keeps working; the site falls back to the defaults.
+    {
+      type: "row",
+      fields: [
+        { name: "sendingMessage", type: "text", label: "While sending", defaultValue: "Sending your brief…" },
+        { name: "thankYouTitle", type: "text", label: "Thank-you headline", defaultValue: "Thank you." },
+      ],
+    },
+    {
+      type: "row",
+      fields: [
+        { name: "errorTitle", type: "text", label: "Error headline", defaultValue: "Something went wrong." },
+        { name: "sendAnotherLabel", type: "text", label: '"Send another" button', defaultValue: "Send another brief" },
+      ],
+    },
   ],
 });
 

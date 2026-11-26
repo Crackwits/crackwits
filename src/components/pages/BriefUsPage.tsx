@@ -1,7 +1,8 @@
 "use client";
 
 import Script from "next/script";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { BrandLoader } from "@/components/BrandLoader";
 import { useInView } from "@/lib/useInView";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -21,6 +22,7 @@ export function BriefUsPage({ data }: { data: BriefFormData }) {
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const thanksRef = useRef<HTMLDivElement | null>(null);
   const [footerRef, footerVisible] = useInView<HTMLElement>(0.16);
 
   useEffect(() => {
@@ -31,6 +33,11 @@ export function BriefUsPage({ data }: { data: BriefFormData }) {
     setSelectedServices((current) =>
       current.includes(service) ? current.filter((item) => item !== service) : [...current, service],
     );
+
+  // Move focus to the thank-you panel so keyboard and screen-reader users land on it.
+  useEffect(() => {
+    if (status === "sent") thanksRef.current?.focus();
+  }, [status]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -62,6 +69,7 @@ export function BriefUsPage({ data }: { data: BriefFormData }) {
       form.reset();
       setSelectedServices([]);
       setStatus("sent");
+      (window as Window & { turnstile?: { reset: () => void } }).turnstile?.reset();
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : "Something went wrong. Please try again.");
       setStatus("error");
@@ -93,7 +101,22 @@ export function BriefUsPage({ data }: { data: BriefFormData }) {
               ))}
             </div>
           </div>
-          <form className="briefus-form" onSubmit={handleSubmit}>
+          {status === "sent" && (
+            <div ref={thanksRef} className="briefus-form briefus-thanks" role="status" tabIndex={-1}>
+              <p className="briefus-thanks__eyebrow">{data.sentLabel}</p>
+              <h2>{data.thankYouTitle}</h2>
+              <p>{data.successMessage}</p>
+              <button type="button" className="briefus-again" onClick={() => setStatus("idle")}>
+                {data.sendAnotherLabel}
+              </button>
+            </div>
+          )}
+          <form
+            className="briefus-form"
+            onSubmit={handleSubmit}
+            aria-busy={status === "sending"}
+            hidden={status === "sent"}
+          >
             <h2>{data.contactHeading}</h2>
             <div className="briefus-fields">
               <input required name="fullName" placeholder="Full Name" aria-label="Full Name" />
@@ -122,18 +145,20 @@ export function BriefUsPage({ data }: { data: BriefFormData }) {
                 <div className="cf-turnstile" data-sitekey={TURNSTILE_SITE_KEY} data-theme="light" />
               </>
             )}
-            <button className="briefus-submit" type="submit" disabled={status === "sending"}>
-              {status === "sent" ? data.sentLabel : data.submitLabel}
-            </button>
-            {status === "sent" && (
-              <p className="briefus-success" role="status">
-                {data.successMessage}
-              </p>
-            )}
             {status === "error" && (
-              <p className="briefus-success" role="alert">
-                {errorMessage}
-              </p>
+              <div className="briefus-error" role="alert">
+                <strong>{data.errorTitle}</strong>
+                <span>{errorMessage}</span>
+              </div>
+            )}
+            <button className="briefus-submit" type="submit" disabled={status === "sending"}>
+              {data.submitLabel}
+            </button>
+            {status === "sending" && (
+              <div className="briefus-sending" role="status">
+                <BrandLoader />
+                <p>{data.sendingMessage}</p>
+              </div>
             )}
           </form>
         </div>

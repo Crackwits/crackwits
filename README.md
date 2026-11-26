@@ -145,6 +145,8 @@ is hidden from search engines and the sitemap. Untick it once the copy and image
 2. Register it in `collections: [...]` in `src/payload.config.ts`.
 3. `npm run generate:types` (updates `src/payload-types.ts`) and `npm run generate:importmap`.
 4. Add a view-model type in `src/lib/cms/types.ts` and a loader in `src/lib/cms/index.ts` (copy `getServicesPage` or `getInsight`).
+   Whenever a loader's output shape changes (new or renamed fields), also bump `CACHE_VERSION` at the top of that file: cached
+   results survive deployments, and old entries would otherwise be missing the new fields.
 5. Render it in a page component under `src/components/pages/` and a route under `src/app/(frontend)/`.
 6. **Create a migration** for production: `npm run migrate:create <name>`, review it, commit it (see "Database migrations").
 

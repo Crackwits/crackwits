@@ -1,0 +1,183 @@
+/*
+ * Contact form states (/briefus): sending (brand loader), thank-you panel and error message.
+ * Colours and type follow the page: ink #252325, muted #51565b / #a9a6b0, white background,
+ * tight letter-spacing, light weights. The error accent is the brand's Brink Pink.
+ */
+
+.briefus-form {
+  position: relative;
+}
+
+/* ---- sending ------------------------------------------------------------------------------- */
+.briefus-sending {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  background: rgba(255, 255, 255, 0.92);
+  animation: briefus-status-in 0.35s ease both;
+}
+
+.briefus-sending p {
+  margin: 0;
+  color: #51565b;
+  font-size: 18px;
+  letter-spacing: -0.025em;
+}
+
+.brand-loader {
+  display: block;
+  width: 46px;
+  height: auto;
+  overflow: visible;
+}
+
+.brand-loader__outline {
+  fill: none;
+  stroke: #c5cbd4;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.brand-loader__shape {
+  fill: #252325;
+  transform-box: view-box;
+  transform-origin: 40.6px 46.1px; /* the triangle's centre */
+  animation: brand-loader-turn 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes brand-loader-turn {
+  0% {
+    transform: rotate(0deg) scale(0.62);
+    opacity: 0.55;
+  }
+  50% {
+    transform: rotate(180deg) scale(0.92);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(360deg) scale(0.62);
+    opacity: 0.55;
+  }
+}
+
+/* ---- thank you ----------------------------------------------------------------------------- */
+.briefus-thanks {
+  text-align: center;
+  animation: briefus-status-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.briefus-thanks:focus {
+  outline: none;
+}
+
+.briefus-thanks .briefus-thanks__eyebrow {
+  margin: 0 0 20px;
+  color: #a9a6b0;
+  font-size: 17px;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.briefus-thanks h2 {
+  margin: 0 0 24px;
+  font-size: clamp(44px, 6vw, 72px);
+  letter-spacing: -0.065em;
+  line-height: 0.98;
+}
+
+.briefus-thanks p {
+  max-width: 560px;
+  margin: 0 auto;
+  color: #51565b;
+  font-size: 20px;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+}
+
+.briefus-again {
+  margin-top: 40px;
+  padding: 12px 22px 13px;
+  color: #252325;
+  font: inherit;
+  font-size: 18px;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid #252325;
+  border-radius: 12px;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.briefus-again:hover,
+.briefus-again:focus-visible {
+  color: #fff;
+  background: #252325;
+}
+
+/* ---- error --------------------------------------------------------------------------------- */
+.briefus-error {
+  display: grid;
+  gap: 4px;
+  margin-top: 24px;
+  padding: 2px 0 2px 16px;
+  border-left: 2px solid #d7586c;
+  animation: briefus-status-in 0.4s ease both;
+}
+
+.briefus-error strong {
+  color: #252325;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+.briefus-error span {
+  color: #51565b;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.briefus-form[hidden] {
+  display: none;
+}
+
+@keyframes briefus-status-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .briefus-thanks p {
+    font-size: 18px;
+  }
+
+  .briefus-thanks .briefus-thanks__eyebrow {
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-loader__shape {
+    animation: none;
+    transform: scale(0.8);
+  }
+
+  .briefus-sending,
+  .briefus-thanks,
+  .briefus-error {
+    animation: none;
+  }
+}

@@ -235,6 +235,10 @@ export type BriefFormData = {
   submitLabel: string;
   sentLabel: string;
   successMessage: string;
+  sendingMessage: string;
+  thankYouTitle: string;
+  errorTitle: string;
+  sendAnotherLabel: string;
   meta: Meta;
 };
 

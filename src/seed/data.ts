@@ -408,6 +408,10 @@ export const BRIEF_FORM = {
   submitLabel: "Submit",
   sentLabel: "Sent",
   successMessage: "Thanks — we'll be in touch shortly.",
+  sendingMessage: "Sending your brief…",
+  thankYouTitle: "Thank you.",
+  errorTitle: "Something went wrong.",
+  sendAnotherLabel: "Send another brief",
 };
 
 const A = "/creative-output/";
