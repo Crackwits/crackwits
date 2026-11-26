@@ -552,7 +552,7 @@ export const getLegalPage = (slug: string): Promise<LegalDocument | null> =>
 
 /* ------------------------------------------------------------------ pages */
 
-type PageBlock = NonNullable<Page["layout"]>[number];
+type PageBlock = NonNullable<Page["layout"]>[number] | NonNullable<Insight["layout"]>[number];
 type FigureSource =
   { image?: Parameters<typeof toImg>[0]; captions?: Rows; threeColumns?: boolean | null } | null | undefined;
 
@@ -653,17 +653,14 @@ export const getInsight = (slug: string): Promise<InsightDetail | null> =>
     const doc = result.docs[0];
     if (!doc?.slug) return null;
 
-    const layout = populated(doc.layoutPage);
-    if (layout) {
-      const blocks = (layout.layout ?? []).flatMap((block) => {
+    // An insight is either a written article (rich-text body) or an editorial layout built from blocks.
+    if (doc.layout?.length) {
+      const blocks = doc.layout.flatMap((block) => {
         const mapped = toArticleBlock(block);
         return mapped ? [mapped] : [];
       });
-      return {
-        kind: "page",
-        page: { slug: doc.slug, title: layout.title, blocks, meta: toMeta(layout.meta) },
-        meta: toMeta(doc.meta),
-      };
+      const meta = toMeta(doc.meta);
+      return { kind: "page", page: { slug: doc.slug, title: doc.title, blocks, meta }, meta };
     }
 
     const body = lexicalToNodes(doc.body);
@@ -697,7 +694,7 @@ export const getSitemapEntries = (): Promise<SitemapEntry[]> =>
         depth: 0,
         limit: 200,
         pagination: false,
-        select: { slug: true, updatedAt: true, layoutPage: true },
+        select: { slug: true, updatedAt: true },
       }),
       payload.find({
         collection: "case-studies",
@@ -721,17 +718,11 @@ export const getSitemapEntries = (): Promise<SitemapEntry[]> =>
         select: { slug: true, updatedAt: true },
       }),
     ]);
-    const layoutPageIds = new Set(
-      insights.docs.flatMap((doc) => (typeof doc.layoutPage === "number" ? [doc.layoutPage] : [])),
-    );
     return [
       ...studies.docs
         .filter((doc) => !doc.needsReview)
         .map((doc) => ({ path: `/work/${doc.slug}`, updatedAt: doc.updatedAt })),
-      // Pages used as an insight's layout live under /insights/<slug>, not at the site root.
-      ...pages.docs
-        .filter((doc) => !layoutPageIds.has(doc.id))
-        .map((doc) => ({ path: `/${doc.slug}`, updatedAt: doc.updatedAt })),
+      ...pages.docs.map((doc) => ({ path: `/${doc.slug}`, updatedAt: doc.updatedAt })),
       ...insights.docs.flatMap((doc) =>
         doc.slug ? [{ path: `/insights/${doc.slug}`, updatedAt: doc.updatedAt }] : [],
       ),

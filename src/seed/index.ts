@@ -5,6 +5,7 @@
  *
  *   npm run seed
  */
+import type { Insight } from "@/payload-types";
 import fs from "node:fs/promises";
 import path from "node:path";
 
@@ -392,12 +393,27 @@ async function seedCreativeOutput(payload: Payload, upload: Upload, insightIds: 
     },
   ];
 
-  return upsert(payload, "pages", { slug: { equals: c.slug } }, async () => ({
-    title: c.title,
-    slug: c.slug,
-    layout,
-    _status: "published",
-  }));
+  // The article lives on its Insight, not in the Pages collection.
+  const creative = data.INSIGHTS.find((insight) => insight.slug === c.slug);
+  const insightId = creative ? insightIds.get(creative.title) : undefined;
+  if (!insightId) throw new Error("Creative Output insight was not seeded");
+  await payload.update({
+    collection: "insights",
+    id: insightId,
+    data: { layout: layout as NonNullable<Insight["layout"]>, _status: "published" },
+    context,
+  });
+
+  // Earlier versions stored the layout as a page: remove that copy.
+  const oldPages = await payload.find({
+    collection: "pages",
+    where: { slug: { equals: c.slug } },
+    limit: 5,
+    depth: 0,
+    pagination: false,
+    draft: true,
+  });
+  for (const page of oldPages.docs) await payload.delete({ collection: "pages", id: page.id, context });
 }
 
 /* ----------------------------------------------------------------- globals */
@@ -579,17 +595,7 @@ async function main() {
   await seedPeople(payload, upload);
   const caseStudyIds = await seedCaseStudies(payload, upload);
   const insightIds = await seedCollections(payload, upload);
-  const layoutPageId = await seedCreativeOutput(payload, upload, insightIds);
-  const creativeInsight = data.INSIGHTS.find((insight) => insight.slug === "creative-output");
-  const creativeInsightId = creativeInsight ? insightIds.get(creativeInsight.title) : undefined;
-  if (creativeInsightId) {
-    await payload.update({
-      collection: "insights",
-      id: creativeInsightId,
-      data: { layoutPage: layoutPageId, _status: "published" },
-      context,
-    });
-  }
+  await seedCreativeOutput(payload, upload, insightIds);
   await seedGlobals(payload, upload, caseStudyIds);
 
   payload.logger.info("Seed complete.");

@@ -168,7 +168,7 @@ export interface UserAuthOperations {
   };
 }
 /**
- * Free-form pages built from content blocks (e.g. the Creative Output article).
+ * Standalone pages built from content blocks, served at /<slug>. Insight articles are managed under Insights.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
@@ -446,9 +446,145 @@ export interface Insight {
    */
   href?: string | null;
   /**
-   * For long editorial pieces built with blocks (hero, sections, captioned figures), like Creative Output. When set, this replaces the article body.
+   * For long editorial pieces built from blocks (hero, intro, sections with captioned figures, closing), like Creative Output. When this has blocks it replaces the Article tab.
    */
-  layoutPage?: (number | null) | Page;
+  layout?:
+    | (
+        | {
+            titleLines?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            figure: {
+              image: number | Media;
+              /**
+               * Short descriptions shown under the image, left to right.
+               */
+              captions?:
+                | {
+                    text: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              threeColumns?: boolean | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'articleHero';
+          }
+        | {
+            text: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'articleIntro';
+          }
+        | {
+            /**
+             * Selects the section styling.
+             */
+            variant: 'imagination' | 'behind' | 'refinement' | 'purpose';
+            headingLines?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            paragraphs?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * Text + image pairs (used by "Behind the scenes").
+             */
+            stories?:
+              | {
+                  reverse?: boolean | null;
+                  heading: string;
+                  paragraphs?:
+                    | {
+                        text: string;
+                        id?: string | null;
+                      }[]
+                    | null;
+                  figure: {
+                    image: number | Media;
+                    /**
+                     * Short descriptions shown under the image, left to right.
+                     */
+                    captions?:
+                      | {
+                          text: string;
+                          id?: string | null;
+                        }[]
+                      | null;
+                    threeColumns?: boolean | null;
+                  };
+                  id?: string | null;
+                }[]
+              | null;
+            wideFigure?: {
+              image?: (number | null) | Media;
+              /**
+               * Short descriptions shown under the image, left to right.
+               */
+              captions?:
+                | {
+                    text: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              threeColumns?: boolean | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'articleSection';
+          }
+        | {
+            headingLines?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            text: string;
+            caption?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'articleClosing';
+          }
+        | {
+            heading: string;
+            items?: (number | Insight)[] | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'moreInsights';
+          }
+        | {
+            content: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'richText';
+          }
+      )[]
+    | null;
   /**
    * Lower numbers appear first.
    */
@@ -1482,7 +1618,126 @@ export interface InsightsSelect<T extends boolean = true> {
   heroCaption?: T;
   body?: T;
   href?: T;
-  layoutPage?: T;
+  layout?:
+    | T
+    | {
+        articleHero?:
+          | T
+          | {
+              titleLines?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              figure?:
+                | T
+                | {
+                    image?: T;
+                    captions?:
+                      | T
+                      | {
+                          text?: T;
+                          id?: T;
+                        };
+                    threeColumns?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        articleIntro?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+              blockName?: T;
+            };
+        articleSection?:
+          | T
+          | {
+              variant?: T;
+              headingLines?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              paragraphs?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              stories?:
+                | T
+                | {
+                    reverse?: T;
+                    heading?: T;
+                    paragraphs?:
+                      | T
+                      | {
+                          text?: T;
+                          id?: T;
+                        };
+                    figure?:
+                      | T
+                      | {
+                          image?: T;
+                          captions?:
+                            | T
+                            | {
+                                text?: T;
+                                id?: T;
+                              };
+                          threeColumns?: T;
+                        };
+                    id?: T;
+                  };
+              wideFigure?:
+                | T
+                | {
+                    image?: T;
+                    captions?:
+                      | T
+                      | {
+                          text?: T;
+                          id?: T;
+                        };
+                    threeColumns?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        articleClosing?:
+          | T
+          | {
+              headingLines?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              text?: T;
+              caption?: T;
+              id?: T;
+              blockName?: T;
+            };
+        moreInsights?:
+          | T
+          | {
+              heading?: T;
+              items?: T;
+              id?: T;
+              blockName?: T;
+            };
+        richText?:
+          | T
+          | {
+              content?: T;
+              id?: T;
+              blockName?: T;
+            };
+      };
   order?: T;
   meta?:
     | T

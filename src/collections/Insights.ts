@@ -2,6 +2,7 @@ import { lexicalEditor, UploadFeature } from "@payloadcms/richtext-lexical";
 import type { CollectionConfig } from "payload";
 
 import { isStaff, publishedOrStaff } from "@/access";
+import { articleBlocks } from "@/blocks/ArticleBlocks";
 import { mediaField, orderField, slugField } from "@/fields";
 import { revalidateCollection, revalidateCollectionDelete } from "@/hooks/revalidate";
 
@@ -93,13 +94,13 @@ export const Insights: CollectionConfig = {
           label: "Editorial layout",
           fields: [
             {
-              name: "layoutPage",
-              type: "relationship",
-              relationTo: "pages",
-              label: "Use a Pages layout instead",
+              name: "layout",
+              type: "blocks",
+              label: "Editorial layout",
+              blocks: articleBlocks,
               admin: {
                 description:
-                  "For long editorial pieces built with blocks (hero, sections, captioned figures), like Creative Output. When set, this replaces the article body.",
+                  "For long editorial pieces built from blocks (hero, intro, sections with captioned figures, closing), like Creative Output. When this has blocks it replaces the Article tab.",
               },
             },
           ],

@@ -151,17 +151,22 @@ is hidden from search engines and the sitemap. Untick it once the copy and image
 Same steps: edit `src/globals/index.ts` (or the collection), regenerate types, extend the loader/type, use it in the
 component, and create a migration.
 
-### New page built from blocks
-
-Admin → **Pages** → create a page with the article blocks (hero, intro, sections with captioned figures, closing,
-"more insights"). To show it under `/insights/<slug>`, create an Insight and choose the page under
-**Editorial layout**. Pages that are not attached to an insight are served at `/<slug>`.
-
 ### New article
 
-Admin → **Insights** → create one: title, category, slug, date, excerpt, card image, then the **Article** tab
-(hero, rich-text body with images and captions, optional original link). It appears on `/insights` and gets its own page
-and sitemap entry automatically.
+Admin → **Insights** → create one: title, category, slug, date, excerpt and card image. Then choose one of two forms in
+the same entry:
+
+- **Article tab**: a rich-text body (headings, paragraphs, quotes, lists, images with captions), an optional hero image
+  and an optional "Read original" link. This is what the three Medium articles use.
+- **Editorial layout tab**: a long, designed piece built from blocks (hero, intro, sections with captioned figures,
+  closing, "more insights"). This is what **Creative Output** uses. When it has blocks it replaces the Article tab.
+
+Either way the article appears on `/insights`, gets its own page at `/insights/<slug>` and a sitemap entry automatically.
+
+### New standalone page
+
+Admin → **Pages** (currently empty) → create a page from the same blocks. It is served at `/<slug>`. Use Insights, not
+Pages, for anything that belongs in the Insights list.
 
 ### New case study
 

@@ -15,7 +15,8 @@ export const Pages: CollectionConfig = {
     group: "Content",
     useAsTitle: "title",
     defaultColumns: ["title", "slug", "_status", "updatedAt"],
-    description: "Free-form pages built from content blocks (e.g. the Creative Output article).",
+    description:
+      "Standalone pages built from content blocks, served at /<slug>. Insight articles are managed under Insights.",
     livePreview: { url: ({ data }) => pageUrl(data?.slug as string | undefined) },
     preview: (data) => pageUrl(data?.slug as string | undefined),
   },
