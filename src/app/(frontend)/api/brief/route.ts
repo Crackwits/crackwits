@@ -3,6 +3,7 @@ import { getPayload } from "payload";
 import config from "@payload-config";
 import { z } from "zod";
 
+import { briefEmailHtml, briefEmailSubject, briefEmailText, type BriefEmailInput } from "@/lib/briefEmail";
 import { getBriefForm } from "@/lib/cms";
 import { env, features, hrRecipients, isAllowedOrigin } from "@/lib/env";
 import { clientIp, rateLimit } from "@/utilities/rateLimit";
@@ -21,6 +22,14 @@ const clean = (value: string): string =>
 
 const text = (max: number) => z.string().transform(clean).pipe(z.string().min(1).max(max));
 
+/** Optional short text: cleaned, cut to length, and dropped when empty or the wrong type. */
+const opt = (max: number) =>
+  z
+    .string()
+    .optional()
+    .catch(undefined)
+    .transform((value) => (value ? clean(value).slice(0, max) || undefined : undefined));
+
 const briefSchema = z.object({
   fullName: text(120),
   email: z.string().transform(clean).pipe(z.string().email().max(254)),
@@ -30,6 +39,18 @@ const briefSchema = z.object({
     .transform(clean)
     .pipe(z.string().regex(/^[0-9 ()\-.]{5,20}$/)),
   services: z.array(text(80)).max(12),
+  /** Where the visitor came from. Optional and untrusted: trimmed, and only shown/stored as text. */
+  attribution: z
+    .object({
+      pageUrl: opt(500),
+      referrer: opt(500),
+      utmSource: opt(120),
+      utmMedium: opt(120),
+      utmCampaign: opt(120),
+      utmTerm: opt(120),
+      utmContent: opt(120),
+    })
+    .optional(),
   /** Honeypot: real visitors never see or fill this field. */
   website: z.string().max(200).optional(),
   turnstileToken: z.string().max(4096).optional(),
@@ -106,6 +127,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         email: parsed.email,
         phone: `${parsed.countryCode} ${parsed.phone}`,
         services: parsed.services.map((label) => ({ label })),
+        attribution: parsed.attribution ?? {},
         status: "new",
       },
       context: { disableRevalidate: true },
@@ -118,22 +140,22 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       try {
         const settings = await payload.findGlobal({ slug: "site-settings", depth: 0 });
         const to = hrRecipients.length > 0 ? hrRecipients : [settings.contactEmail];
+        const message: BriefEmailInput = {
+          fullName: parsed.fullName,
+          email: parsed.email,
+          phone: `${parsed.countryCode} ${parsed.phone}`,
+          services: parsed.services,
+          receivedAt: new Date(),
+          siteUrl: env.NEXT_PUBLIC_SITE_URL,
+          attribution: parsed.attribution ?? {},
+        };
         await payload.sendEmail({
           to,
           replyTo: parsed.email,
           // clean() already removed line breaks, so the subject cannot be used for header injection.
-          subject: `New brief from ${parsed.fullName}`,
-          text: [
-            "A new project brief was sent through the website.",
-            "",
-            `Name: ${parsed.fullName}`,
-            `Email: ${parsed.email}`,
-            `Phone: ${parsed.countryCode} ${parsed.phone}`,
-            `Services: ${parsed.services.length ? parsed.services.join(", ") : "—"}`,
-            `Received: ${new Date().toISOString()}`,
-            "",
-            "Reply to this email to answer the sender. It is also stored in the CMS under Content → Briefs.",
-          ].join("\n"),
+          subject: briefEmailSubject(parsed.fullName),
+          text: briefEmailText(message),
+          html: briefEmailHtml(message),
         });
         if (features.smtp) {
           await payload.update({

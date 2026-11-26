@@ -3,6 +3,7 @@
 import Script from "next/script";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { BrandLoader } from "@/components/BrandLoader";
+import { readAttribution } from "@/lib/attribution";
 import { useInView } from "@/lib/useInView";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -58,6 +59,7 @@ export function BriefUsPage({ data }: { data: BriefFormData }) {
           countryCode: text("countryCode"),
           phone: text("phone"),
           services: selectedServices,
+          attribution: readAttribution(),
           website: text("website"),
           turnstileToken: text("cf-turnstile-response"),
         }),

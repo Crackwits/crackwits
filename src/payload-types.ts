@@ -1033,6 +1033,18 @@ export interface FormSubmission {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Page, referrer and UTM parameters the visitor arrived with.
+   */
+  attribution?: {
+    pageUrl?: string | null;
+    referrer?: string | null;
+    utmSource?: string | null;
+    utmMedium?: string | null;
+    utmCampaign?: string | null;
+    utmTerm?: string | null;
+    utmContent?: string | null;
+  };
   status: 'new' | 'contacted' | 'archived';
   /**
    * Whether the team notification email was sent.
@@ -1890,6 +1902,17 @@ export interface FormSubmissionsSelect<T extends boolean = true> {
     | {
         label?: T;
         id?: T;
+      };
+  attribution?:
+    | T
+    | {
+        pageUrl?: T;
+        referrer?: T;
+        utmSource?: T;
+        utmMedium?: T;
+        utmCampaign?: T;
+        utmTerm?: T;
+        utmContent?: T;
       };
   status?: T;
   emailed?: T;

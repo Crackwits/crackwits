@@ -34,6 +34,31 @@ export const FormSubmissions: CollectionConfig = {
       fields: [{ name: "label", type: "text", required: true, maxLength: 80 }],
     },
     {
+      name: "attribution",
+      type: "group",
+      label: "Where it came from",
+      admin: { description: "Page, referrer and UTM parameters the visitor arrived with." },
+      fields: [
+        { name: "pageUrl", type: "text", maxLength: 500, admin: { readOnly: true } },
+        { name: "referrer", type: "text", maxLength: 500, admin: { readOnly: true } },
+        {
+          type: "row",
+          fields: [
+            { name: "utmSource", type: "text", maxLength: 120, admin: { readOnly: true } },
+            { name: "utmMedium", type: "text", maxLength: 120, admin: { readOnly: true } },
+            { name: "utmCampaign", type: "text", maxLength: 120, admin: { readOnly: true } },
+          ],
+        },
+        {
+          type: "row",
+          fields: [
+            { name: "utmTerm", type: "text", maxLength: 120, admin: { readOnly: true } },
+            { name: "utmContent", type: "text", maxLength: 120, admin: { readOnly: true } },
+          ],
+        },
+      ],
+    },
+    {
       name: "status",
       type: "select",
       defaultValue: "new",

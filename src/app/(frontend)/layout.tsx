@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { draftMode } from "next/headers";
 import { preload } from "react-dom";
+import { AttributionCapture } from "@/components/AttributionCapture";
 import { HeaderThemeSync } from "@/components/HeaderThemeSync";
 import { HeadingWordReveal } from "@/components/HeadingWordReveal";
 import { PageTransition } from "@/components/PageTransition";
@@ -72,6 +73,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <RevealOnScroll />
           <HeadingWordReveal />
           <PageTransition />
+          <AttributionCapture />
         </SiteChromeProvider>
         {preview && <RefreshRouteOnSave />}
       </body>
