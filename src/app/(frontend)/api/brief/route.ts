@@ -145,8 +145,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         }
       } catch (error) {
         // The brief is saved; a failed notification must not fail the visitor's request.
+        // Log the mail server's own reason (e.g. "535 Username and Password not accepted") but never the
+        // visitor's details or any credentials.
+        const reason = error as { code?: string; response?: string; message?: string };
+        const firstLine = (reason.response ?? reason.message ?? "").split(/\r?\n/)[0];
         payload.logger.error(
-          `Brief ${submission.id}: notification email failed (${error instanceof Error ? error.name : "error"})`,
+          `Brief ${submission.id}: notification email failed. ${reason.code ?? ""} ${firstLine}`.trim(),
         );
       }
     }
