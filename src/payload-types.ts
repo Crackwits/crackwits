@@ -390,7 +390,7 @@ export interface Media {
   };
 }
 /**
- * Articles listed on the Insights page (internal pages or external links).
+ * Articles listed on the Insights page. Each one has its own page at /insights/<slug>, written here or built from a Pages layout.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "insights".
@@ -402,11 +402,53 @@ export interface Insight {
    * Matches the filter buttons, e.g. Finance, Entertainment.
    */
   category: string;
+  /**
+   * The article lives at /insights/<slug>.
+   */
+  slug?: string | null;
+  /**
+   * Shown on the card and the article. Leave empty if unknown.
+   */
+  publishedDate?: string | null;
+  /**
+   * Short teaser shown on the Insights card.
+   */
+  excerpt?: string | null;
+  /**
+   * Shown on the Insights page.
+   */
   image: number | Media;
   /**
-   * Internal path (e.g. /creative-output) or full external URL (https://…).
+   * Large image at the top of the article (optional).
    */
-  href: string;
+  heroImage?: (number | null) | Media;
+  heroCaption?: string | null;
+  /**
+   * Headings, paragraphs, quotes, lists and images, in reading order.
+   */
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Optional. Adds a "Read original" link at the bottom of the article (e.g. the Medium post).
+   */
+  href?: string | null;
+  /**
+   * For long editorial pieces built with blocks (hero, sections, captioned figures), like Creative Output. When set, this replaces the article body.
+   */
+  layoutPage?: (number | null) | Page;
   /**
    * Lower numbers appear first.
    */
@@ -1432,8 +1474,15 @@ export interface CaseStudiesSelect<T extends boolean = true> {
 export interface InsightsSelect<T extends boolean = true> {
   title?: T;
   category?: T;
+  slug?: T;
+  publishedDate?: T;
+  excerpt?: T;
   image?: T;
+  heroImage?: T;
+  heroCaption?: T;
+  body?: T;
   href?: T;
+  layoutPage?: T;
   order?: T;
   meta?:
     | T

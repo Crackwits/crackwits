@@ -12,6 +12,7 @@ import { CmsImage } from "@/components/CmsImage";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import type { InsightsPageData } from "@/lib/cms/types";
+import { formatDate } from "@/utilities/formatDate";
 
 export function InsightsPage({ data }: { data: InsightsPageData }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -112,14 +113,11 @@ export function InsightsPage({ data }: { data: InsightsPageData }) {
           </div>
           <section ref={gridRef} className="work-grid" aria-label="Insights">
             {visibleInsights.map((insight, index) => {
-              const external = insight.href.startsWith("http");
               return (
                 <a
-                  key={insight.title}
+                  key={insight.slug}
                   className="work-card"
                   href={insight.href}
-                  target={external ? "_blank" : undefined}
-                  rel={external ? "noreferrer" : undefined}
                   onPointerEnter={trackCursor}
                   onPointerMove={trackCursor}
                   onPointerLeave={() => setCursorVisible(false)}
@@ -135,8 +133,14 @@ export function InsightsPage({ data }: { data: InsightsPageData }) {
                   </div>
                   <div className="work-card-meta">
                     <span className="work-card-category">{insight.category}</span>
+                    {insight.date ? (
+                      <time className="work-card-date" dateTime={insight.date}>
+                        {formatDate(insight.date)}
+                      </time>
+                    ) : null}
                   </div>
                   <h2>{insight.title}</h2>
+                  {insight.excerpt ? <p className="work-card-excerpt">{insight.excerpt}</p> : null}
                 </a>
               );
             })}

@@ -350,32 +350,41 @@ export const INSIGHTS_PAGE = {
   cursorLabel: "View",
 };
 
+/**
+ * The four Insights cards. Each has its own page at /insights/<slug>. `article` names the imported
+ * Medium article (src/seed/articles/<slug>.json); Creative Output uses its Pages layout instead.
+ */
 export const INSIGHTS = [
   {
+    slug: "creative-output",
     title: "How the creative team turns strategy into scroll-stopping visuals.",
     category: "Finance",
     image: "/insights/creative-output.jpg",
-    href: "/creative-output",
+    excerpt: "Inside CRACKWITS’ process, where strategy finds its creative form, and ideas come alive, on screens.",
+    article: null,
   },
   {
+    slug: "not-just-another-agency",
     title: "Not just another agency: the story behind CRACKWITS",
     category: "INDUSTRIAL",
     image: "/insights/agency-story.jpg",
-    href: "https://medium.com/@Crackwitsocial/not-just-another-agency-the-story-behind-crackwits-606994db30e1",
+    article: "not-just-another-agency",
   },
   {
+    slug: "illicocash-voice",
     title: "This isn’t your average fintech story: how ILLICOCASH found its voice.",
     category: "Finance",
     image: "/insights/brand-voice.png",
-    href: "https://medium.com/@Crackwitsocial/this-isnt-your-average-fintech-story-how-illicocash-found-it-s-voice-f061d281c962",
+    article: "illicocash-voice",
   },
   {
+    slug: "sunrise-waterpark-launch",
     title: "Making a splash: launching west africa’s largest waterpark.",
     category: "Entertainment",
     image: "/insights/waterpark-launch.webp",
-    href: "https://medium.com/@Crackwitsocial/making-a-splash-launching-west-africas-largest-waterpark-14a0fff2872a",
+    article: "sunrise-waterpark-launch",
   },
-];
+] as const;
 
 export const BRIEF_FORM = {
   title: "LET'S MAKE IT HAPPEN",

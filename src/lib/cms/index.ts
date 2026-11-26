@@ -7,6 +7,7 @@ import config from "@payload-config";
 import { CMS_TAG } from "@/hooks/revalidate";
 import type { CaseStudy, Insight, Page } from "@/payload-types";
 
+import { countWords, lexicalToNodes, readingMinutes } from "./lexical";
 import { toImg, toImgs, toSrc } from "./media";
 import type {
   AboutData,
@@ -17,6 +18,7 @@ import type {
   Category,
   Figure,
   HomeData,
+  InsightDetail,
   InsightItem,
   InsightsPageData,
   LegalDocument,
@@ -282,13 +284,13 @@ const getWorkCards = (): Promise<WorkCard[]> =>
   });
 
 /** Published slugs for `generateStaticParams`, which runs outside a request (no Draft Mode). */
-const publishedSlugs = (collection: "case-studies" | "pages", key: string): Promise<string[]> =>
+const publishedSlugs = (collection: "case-studies" | "pages" | "insights", key: string): Promise<string[]> =>
   unstable_cache(
     async () => {
       const result = await (
         await client()
       ).find({ collection, depth: 0, limit: 500, pagination: false, select: { slug: true } });
-      return result.docs.map((doc) => doc.slug);
+      return result.docs.flatMap((doc) => (doc.slug ? [doc.slug] : []));
     },
     ["cms", key],
     { tags: [CMS_TAG, collection] },
@@ -462,10 +464,13 @@ export const getServicesPage = (): Promise<ServicesPageData> =>
 /* --------------------------------------------------------------- insights */
 
 const toInsight = (doc: Insight): InsightItem => ({
+  slug: doc.slug ?? "",
   title: doc.title,
   category: doc.category,
   image: toImg(doc.image),
-  href: doc.href,
+  href: `/insights/${doc.slug ?? ""}`,
+  date: doc.publishedDate ?? null,
+  excerpt: doc.excerpt ?? "",
 });
 
 export const getInsightsPage = (): Promise<InsightsPageData> =>
@@ -487,7 +492,7 @@ export const getInsightsPage = (): Promise<InsightsPageData> =>
       titleLines: texts(page.titleLines),
       filters: texts(page.filters),
       cursorLabel: page.cursorLabel,
-      items: items.docs.map(toInsight),
+      items: items.docs.filter((doc) => doc.slug).map(toInsight),
       meta: toMeta(page.meta),
     };
   });
@@ -629,13 +634,71 @@ export const getPage = (slug: string): Promise<PageData | null> =>
 
 export const getPageSlugs = (): Promise<string[]> => publishedSlugs("pages", "page-slugs");
 
+export const getInsightSlugs = (): Promise<string[]> => publishedSlugs("insights", "insight-slugs");
+
+/** One insight's detail page: a written article, or the Pages layout it points at. */
+export const getInsight = (slug: string): Promise<InsightDetail | null> =>
+  run(`insight:${slug}`, ["insights", "pages"], async (draft) => {
+    const result = await (
+      await client()
+    ).find({
+      collection: "insights",
+      where: { slug: { equals: slug } },
+      depth: 3,
+      limit: 1,
+      draft,
+      overrideAccess: draft,
+      pagination: false,
+    });
+    const doc = result.docs[0];
+    if (!doc?.slug) return null;
+
+    const layout = populated(doc.layoutPage);
+    if (layout) {
+      const blocks = (layout.layout ?? []).flatMap((block) => {
+        const mapped = toArticleBlock(block);
+        return mapped ? [mapped] : [];
+      });
+      return {
+        kind: "page",
+        page: { slug: doc.slug, title: layout.title, blocks, meta: toMeta(layout.meta) },
+        meta: toMeta(doc.meta),
+      };
+    }
+
+    const body = lexicalToNodes(doc.body);
+    const hero = toImg(doc.heroImage);
+    return {
+      kind: "article",
+      article: {
+        slug: doc.slug,
+        title: doc.title,
+        category: doc.category,
+        date: doc.publishedDate ?? null,
+        readingMinutes: readingMinutes(countWords(body)),
+        excerpt: doc.excerpt ?? "",
+        hero: hero ? { image: hero, caption: doc.heroCaption ?? "" } : null,
+        body,
+        originalUrl: doc.href ?? null,
+        meta: toMeta(doc.meta),
+      },
+    };
+  });
+
 export type SitemapEntry = { path: string; updatedAt: string | null };
 
 /** Every indexable URL that comes from the CMS. Case studies still marked "needs review" are noindex, so they are left out. */
 export const getSitemapEntries = (): Promise<SitemapEntry[]> =>
-  run("sitemap", ["case-studies", "pages", "legal-pages"], async () => {
+  run("sitemap", ["case-studies", "pages", "legal-pages", "insights"], async () => {
     const payload = await client();
-    const [studies, pages, legal] = await Promise.all([
+    const [insights, studies, pages, legal] = await Promise.all([
+      payload.find({
+        collection: "insights",
+        depth: 0,
+        limit: 200,
+        pagination: false,
+        select: { slug: true, updatedAt: true, layoutPage: true },
+      }),
       payload.find({
         collection: "case-studies",
         depth: 0,
@@ -658,11 +721,20 @@ export const getSitemapEntries = (): Promise<SitemapEntry[]> =>
         select: { slug: true, updatedAt: true },
       }),
     ]);
+    const layoutPageIds = new Set(
+      insights.docs.flatMap((doc) => (typeof doc.layoutPage === "number" ? [doc.layoutPage] : [])),
+    );
     return [
       ...studies.docs
         .filter((doc) => !doc.needsReview)
         .map((doc) => ({ path: `/work/${doc.slug}`, updatedAt: doc.updatedAt })),
-      ...pages.docs.map((doc) => ({ path: `/${doc.slug}`, updatedAt: doc.updatedAt })),
+      // Pages used as an insight's layout live under /insights/<slug>, not at the site root.
+      ...pages.docs
+        .filter((doc) => !layoutPageIds.has(doc.id))
+        .map((doc) => ({ path: `/${doc.slug}`, updatedAt: doc.updatedAt })),
+      ...insights.docs.flatMap((doc) =>
+        doc.slug ? [{ path: `/insights/${doc.slug}`, updatedAt: doc.updatedAt }] : [],
+      ),
       ...legal.docs.map((doc) => ({ path: `/${doc.slug}`, updatedAt: doc.updatedAt })),
     ];
   });

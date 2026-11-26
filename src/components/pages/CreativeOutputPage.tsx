@@ -205,7 +205,7 @@ export function CreativeOutputPage({ page }: { page: PageData }) {
                   <h2>{block.heading}</h2>
                   <div className="creative-output-more-grid">
                     {block.items.map((item, i) => (
-                      <Link key={i} className="creative-output-more-card" href="/insights">
+                      <Link key={i} className="creative-output-more-card" href={item.href}>
                         <div>{item.image ? <img src={item.image.src} alt={item.image.alt} /> : null}</div>
                         <p>{item.category.toUpperCase()}</p>
                         <h3>{item.title}</h3>

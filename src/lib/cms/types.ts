@@ -205,7 +205,17 @@ export type ServicesPageData = {
   meta: Meta;
 };
 
-export type InsightItem = { title: string; category: string; image: Img | null; href: string };
+export type InsightItem = {
+  slug: string;
+  title: string;
+  category: string;
+  image: Img | null;
+  /** Internal detail page: always /insights/<slug>. */
+  href: string;
+  /** ISO date, or null when the article has none. */
+  date: string | null;
+  excerpt: string;
+};
 
 export type InsightsPageData = {
   titleLines: string[];
@@ -268,3 +278,30 @@ export type PageData = {
   blocks: ArticleBlock[];
   meta: Meta;
 };
+
+export type TextRun = { text: string; bold?: boolean; italic?: boolean; code?: boolean; href?: string };
+
+export type ArticleNode =
+  | { type: "heading"; level: 2 | 3 | 4; runs: TextRun[] }
+  | { type: "paragraph"; runs: TextRun[] }
+  | { type: "quote"; runs: TextRun[] }
+  | { type: "list"; ordered: boolean; items: TextRun[][] }
+  | { type: "image"; image: Img; caption: string }
+  | { type: "divider" };
+
+export type InsightArticle = {
+  slug: string;
+  title: string;
+  category: string;
+  date: string | null;
+  readingMinutes: number;
+  excerpt: string;
+  hero: { image: Img; caption: string } | null;
+  body: ArticleNode[];
+  /** The article's original publication, e.g. on Medium. */
+  originalUrl: string | null;
+  meta: Meta;
+};
+
+/** What /insights/<slug> renders: a written article, or an editorial layout built from Pages blocks. */
+export type InsightDetail = { kind: "article"; article: InsightArticle } | { kind: "page"; page: PageData; meta: Meta };

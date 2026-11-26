@@ -55,6 +55,12 @@ const nextConfig = {
   trailingSlash: false,
   poweredByHeader: false,
   images: { remotePatterns: mediaRemotePatterns },
+  async redirects() {
+    return [
+      // Creative Output now lives with the other insights.
+      { source: "/creative-output", destination: "/insights/creative-output", permanent: true },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

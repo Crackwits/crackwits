@@ -55,10 +55,18 @@ const slugify = (value: string): string =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 
-export const slugField = (description = "Used in the page URL."): Field => ({
+export const slugField = (
+  description = "Used in the page URL.",
+  options: { notNullInDatabase?: boolean } = {},
+): Field => ({
   name: "slug",
   type: "text",
-  required: true,
+  // `notNullInDatabase: false` lets existing rows be migrated; the admin still demands a slug.
+  required: options.notNullInDatabase ?? true,
+  validate:
+    options.notNullInDatabase === false
+      ? (value: unknown) => (typeof value === "string" && value.length > 0) || "A URL slug is required."
+      : undefined,
   unique: true,
   index: true,
   admin: { position: "sidebar", description },

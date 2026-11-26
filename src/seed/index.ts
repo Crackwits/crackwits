@@ -16,6 +16,7 @@ import { CASE_STUDIES } from "./legacy/caseStudies";
 import type { CaseStudy as LegacyCaseStudy, Media as LegacyMedia, Section as LegacySection } from "./legacy/types";
 import { COOKIES_POLICY, PRIVACY_POLICY, TERMS_AND_CONDITIONS, type LegalDocument } from "./legacy/legal";
 
+import { buildArticle } from "./articles";
 import * as data from "./data";
 
 const PUBLIC_DIR = path.resolve(process.cwd(), "public");
@@ -291,11 +292,16 @@ async function seedCollections(payload: Payload, upload: Upload) {
   for (const [index, insight] of data.INSIGHTS.entries()) {
     const id = await upsert(payload, "insights", { title: { equals: insight.title } }, async () => ({
       title: insight.title,
+      slug: insight.slug,
       category: insight.category,
-      href: insight.href,
       image: await upload(insight.image, insight.title),
       order: index * 10,
       _status: "published",
+      // Written articles bring their own body, hero, date and original link; Creative Output
+      // gets its excerpt here and its layout page in seedCreativeOutput.
+      ...(insight.article
+        ? await buildArticle(insight.article, upload)
+        : { excerpt: "excerpt" in insight ? insight.excerpt : "" }),
     }));
     insightIds.set(insight.title, id);
   }
@@ -386,7 +392,7 @@ async function seedCreativeOutput(payload: Payload, upload: Upload, insightIds: 
     },
   ];
 
-  await upsert(payload, "pages", { slug: { equals: c.slug } }, async () => ({
+  return upsert(payload, "pages", { slug: { equals: c.slug } }, async () => ({
     title: c.title,
     slug: c.slug,
     layout,
@@ -573,7 +579,17 @@ async function main() {
   await seedPeople(payload, upload);
   const caseStudyIds = await seedCaseStudies(payload, upload);
   const insightIds = await seedCollections(payload, upload);
-  await seedCreativeOutput(payload, upload, insightIds);
+  const layoutPageId = await seedCreativeOutput(payload, upload, insightIds);
+  const creativeInsight = data.INSIGHTS.find((insight) => insight.slug === "creative-output");
+  const creativeInsightId = creativeInsight ? insightIds.get(creativeInsight.title) : undefined;
+  if (creativeInsightId) {
+    await payload.update({
+      collection: "insights",
+      id: creativeInsightId,
+      data: { layoutPage: layoutPageId, _status: "published" },
+      context,
+    });
+  }
   await seedGlobals(payload, upload, caseStudyIds);
 
   payload.logger.info("Seed complete.");

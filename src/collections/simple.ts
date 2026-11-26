@@ -1,6 +1,6 @@
 import type { CollectionConfig } from "payload";
 
-import { isStaff, publishedOrStaff } from "@/access";
+import { isStaff } from "@/access";
 import { mediaField, orderField, slugField, textList, paragraphList } from "@/fields";
 import { revalidateCollection, revalidateCollectionDelete } from "@/hooks/revalidate";
 
@@ -132,44 +132,6 @@ export const Partners: CollectionConfig = {
         { name: "width", type: "number", required: true, admin: { description: "Display width in px." } },
         { name: "height", type: "number", required: true, admin: { description: "Display height in px." } },
       ],
-    },
-    orderField,
-  ],
-};
-
-export const Insights: CollectionConfig = {
-  slug: "insights",
-  labels: { singular: "Insight", plural: "Insights" },
-  admin: {
-    group: "Content",
-    useAsTitle: "title",
-    defaultColumns: ["title", "category", "_status", "order"],
-    description: "Articles listed on the Insights page (internal pages or external links).",
-  },
-  access: {
-    read: publishedOrStaff,
-    readVersions: isStaff,
-    create: isStaff,
-    update: isStaff,
-    delete: isStaff,
-  },
-  hooks: hooks("insights"),
-  versions: { maxPerDoc: 15, drafts: { autosave: { interval: 800 } } },
-  defaultSort: "order",
-  fields: [
-    { name: "title", type: "text", required: true },
-    {
-      name: "category",
-      type: "text",
-      required: true,
-      admin: { description: "Matches the filter buttons, e.g. Finance, Entertainment." },
-    },
-    mediaField("image", "Cover image", { required: true }),
-    {
-      name: "href",
-      type: "text",
-      required: true,
-      admin: { description: "Internal path (e.g. /creative-output) or full external URL (https://…)." },
     },
     orderField,
   ],
