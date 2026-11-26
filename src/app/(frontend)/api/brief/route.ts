@@ -4,7 +4,7 @@ import config from "@payload-config";
 import { z } from "zod";
 
 import { getBriefForm } from "@/lib/cms";
-import { env, features } from "@/lib/env";
+import { env, features, hrRecipients } from "@/lib/env";
 import { clientIp, rateLimit } from "@/utilities/rateLimit";
 
 export const runtime = "nodejs";
@@ -39,6 +39,8 @@ const json = (body: unknown, status: number, headers: Record<string, string> = {
   NextResponse.json(body, { status, headers: { "Cache-Control": "no-store", ...headers } });
 
 async function passesTurnstile(token: string | undefined, ip: string): Promise<boolean> {
+  // No secret key: skip the check. src/lib/env.ts only allows that locally; a real production
+  // deployment will not start without TURNSTILE_SECRET_KEY.
   if (!features.turnstile) return true;
   if (!token) return false;
   try {
@@ -109,29 +111,38 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       context: { disableRevalidate: true },
     });
 
-    if (features.smtp) {
+    // Real delivery needs SMTP. Locally (no SMTP) the message is still "sent" so Payload prints it in the
+    // terminal, which makes the form easy to test. In production without SMTP nothing is logged: the
+    // brief is only stored under Content → Briefs.
+    if (features.smtp || env.NODE_ENV !== "production") {
       try {
         const settings = await payload.findGlobal({ slug: "site-settings", depth: 0 });
+        const to = hrRecipients.length > 0 ? hrRecipients : [settings.contactEmail];
         await payload.sendEmail({
-          to: settings.contactEmail,
+          to,
           replyTo: parsed.email,
           // clean() already removed line breaks, so the subject cannot be used for header injection.
           subject: `New brief from ${parsed.fullName}`,
           text: [
+            "A new project brief was sent through the website.",
+            "",
             `Name: ${parsed.fullName}`,
             `Email: ${parsed.email}`,
             `Phone: ${parsed.countryCode} ${parsed.phone}`,
             `Services: ${parsed.services.length ? parsed.services.join(", ") : "—"}`,
+            `Received: ${new Date().toISOString()}`,
             "",
-            "Stored in the CMS under Content → Briefs.",
+            "Reply to this email to answer the sender. It is also stored in the CMS under Content → Briefs.",
           ].join("\n"),
         });
-        await payload.update({
-          collection: "form-submissions",
-          id: submission.id,
-          data: { emailed: true },
-          context: { disableRevalidate: true },
-        });
+        if (features.smtp) {
+          await payload.update({
+            collection: "form-submissions",
+            id: submission.id,
+            data: { emailed: true },
+            context: { disableRevalidate: true },
+          });
+        }
       } catch (error) {
         // The brief is saved; a failed notification must not fail the visitor's request.
         payload.logger.error(

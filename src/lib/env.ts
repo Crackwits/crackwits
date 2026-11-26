@@ -50,11 +50,16 @@ const schema = z
     // Cloudflare Turnstile. Both or neither; without them the form relies on the honeypot and rate limit.
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: optional(z.string()),
     TURNSTILE_SECRET_KEY: optional(z.string()),
+
+    // Who receives the project briefs sent from /briefus. Either or both; with neither, the site's
+    // contact email (Settings → Site settings) is used.
+    HR_EMAIL: optional(z.string().email()),
+    HR_EMAIL1: optional(z.string().email()),
   })
   .superRefine((env, ctx) => {
     const groups: Record<string, (keyof typeof env)[]> = {
       "Media storage (S3_*)": ["S3_BUCKET", "S3_ENDPOINT", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY", "S3_PUBLIC_URL"],
-      "Email (SMTP_*)": ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "SMTP_FROM"],
+      "Email (SMTP_*)": ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS"],
       Turnstile: ["NEXT_PUBLIC_TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY"],
     };
     for (const [label, keys] of Object.entries(groups)) {
@@ -68,15 +73,34 @@ const schema = z
         });
       }
     }
+    // SMTP_FROM defaults to the SMTP login when that is an email address (true for most providers).
+    if (env.SMTP_HOST && !env.SMTP_FROM && !z.string().email().safeParse(env.SMTP_USER).success) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["SMTP_FROM"],
+        message: "set SMTP_FROM (the sender address); SMTP_USER is not an email address, so it cannot be used instead",
+      });
+    }
     // Production must be served over https. Plain http is only accepted for localhost, so a
     // production build can still be tested on your own machine.
     const { protocol, hostname } = new URL(env.NEXT_PUBLIC_SITE_URL);
     const isLocal = hostname === "localhost" || hostname === "127.0.0.1";
-    if (env.NODE_ENV === "production" && protocol !== "https:" && !isLocal) {
+    const isProduction = env.NODE_ENV === "production";
+    if (isProduction && protocol !== "https:" && !isLocal) {
       ctx.addIssue({
         code: "custom",
         path: ["NEXT_PUBLIC_SITE_URL"],
         message: "must use https:// in production (http is only allowed for localhost)",
+      });
+    }
+    // Turnstile is skipped locally (development, or a localhost URL) when its keys are empty, but a real
+    // production site must verify visitors.
+    if (isProduction && !isLocal && !env.TURNSTILE_SECRET_KEY) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["TURNSTILE_SECRET_KEY"],
+        message:
+          "required in production (NEXT_PUBLIC_TURNSTILE_SITE_KEY too). It may be left empty only for local development.",
       });
     }
   });
@@ -97,3 +121,11 @@ export const features = {
   smtp: Boolean(env.SMTP_HOST),
   turnstile: Boolean(env.TURNSTILE_SECRET_KEY),
 } as const;
+
+/** Sender address of outgoing email: SMTP_FROM, or the SMTP login when that is an email address. */
+export const smtpFrom: string = env.SMTP_FROM ?? env.SMTP_USER ?? "";
+
+/** Addresses that receive project briefs: HR_EMAIL and HR_EMAIL1 (whichever are set). */
+export const hrRecipients: string[] = [env.HR_EMAIL, env.HR_EMAIL1].filter((address): address is string =>
+  Boolean(address),
+);

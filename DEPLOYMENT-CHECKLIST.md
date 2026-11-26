@@ -19,9 +19,12 @@ Tick these off in order. Everything else is already done in code.
 - [ ] **Media bucket:** create a Cloudflare R2 (or S3) bucket, a **public** domain for it (custom domain or `r2.dev`), and an
       API token limited to that bucket. Fill the `S3_*` variables. Add a CORS rule allowing your site origin.
 - [ ] **Email (SMTP):** create SMTP credentials (e.g. Resend, Postmark, Google Workspace) and a verified sender address.
-      Fill `SMTP_*`. Without it, new briefs are stored but nobody is emailed.
+      Fill `SMTP_*` (`SMTP_FROM` defaults to `SMTP_USER` if that is an email address).
+- [ ] **Brief recipients:** set `HR_EMAIL` and `HR_EMAIL1` to the two mailboxes that should receive every project brief
+      from `/briefus`. Without SMTP nobody is emailed (briefs are still stored under Content → Briefs).
 - [ ] **Cloudflare Turnstile:** create a widget for your domain; fill `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and
-      `TURNSTILE_SECRET_KEY`. (The form works without it, but is easier for bots to hit.)
+      `TURNSTILE_SECRET_KEY`. **Required in production** (the app will not start without them); leave them empty only on
+      your own machine, where the check is skipped.
 - [ ] **Server (Docker/VPS route):** a Linux server with Docker, ports 80 and 443 open, and a firewall that keeps 5432 closed.
 - [ ] **Vercel route:** a Vercel project connected to the repository; all variables added; domain attached.
 

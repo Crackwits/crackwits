@@ -19,7 +19,7 @@ import { Insights } from "./collections/Insights";
 import { Industries, LegalPages, Partners, Services, TeamMembers, Testimonials } from "./collections/simple";
 import { Users } from "./collections/Users";
 import { allGlobals } from "./globals";
-import { env, features } from "./lib/env";
+import { env, features, smtpFrom } from "./lib/env";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -92,7 +92,7 @@ export default buildConfig({
   // Without SMTP settings Payload prints emails to the console instead of sending them.
   email: features.smtp
     ? nodemailerAdapter({
-        defaultFromAddress: env.SMTP_FROM ?? "",
+        defaultFromAddress: smtpFrom,
         defaultFromName: "Crackwits",
         transportOptions: {
           host: env.SMTP_HOST,
