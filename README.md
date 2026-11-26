@@ -110,7 +110,7 @@ src/
   hooks/             Payload hooks: revalidation, password policy, image metadata stripping
   lib/cms/           loaders that read Payload and return plain view-models (types.ts)
   lib/env.ts         validated environment
-  migrations/        database migrations (generated; applied automatically in production)
+  migrations/        database migrations (generated with `npm run migrate:create`, applied with `npm run migrate`)
   seed/              seed script, content data, imported articles
   utilities/         small pure helpers (SEO metadata, rate limit, dates, URLs)
   middleware.ts      per-IP rate limits on admin login / reset endpoints
@@ -172,21 +172,21 @@ sections, brand board, and two "More Work" cards. Nothing in code changes.
 
 ## 6. Scripts
 
-| Command                             | What it does                                                             |
-| ----------------------------------- | ------------------------------------------------------------------------ |
-| `npm run dev`                       | Development server with hot reload                                       |
-| `npm run build` / `npm start`       | Production build / server (the build needs the database, see Deployment) |
-| `npm run seed`                      | Import the original content (see section 3)                              |
-| `npm run lint`, `lint:fix`          | ESLint (Next, React hooks, jsx-a11y, no `any`)                           |
-| `npm run format`, `format:check`    | Prettier                                                                 |
-| `npm run typecheck`                 | `tsc --noEmit`                                                           |
-| `npm run knip`                      | Find unused files, exports and dependencies                              |
-| `npm run generate:types`            | Regenerate `src/payload-types.ts`                                        |
-| `npm run generate:importmap`        | Regenerate the admin component import map                                |
-| `npm run migrate:create <name>`     | Generate a database migration from the current config                    |
-| `npm run migrate`, `migrate:status` | Apply / list migrations (production applies them itself on start)        |
-| `npm run images`                    | Convert large images in `public/` to WebP                                |
-| `scripts/backup.sh`                 | Database backup (see Backups)                                            |
+| Command                             | What it does                                                                            |
+| ----------------------------------- | --------------------------------------------------------------------------------------- |
+| `npm run dev`                       | Development server with hot reload                                                      |
+| `npm run build` / `npm start`       | Production build / server (the build needs the database, see Deployment)                |
+| `npm run seed`                      | Import the original content (see section 3)                                             |
+| `npm run lint`, `lint:fix`          | ESLint (Next, React hooks, jsx-a11y, no `any`)                                          |
+| `npm run format`, `format:check`    | Prettier                                                                                |
+| `npm run typecheck`                 | `tsc --noEmit`                                                                          |
+| `npm run knip`                      | Find unused files, exports and dependencies                                             |
+| `npm run generate:types`            | Regenerate `src/payload-types.ts`                                                       |
+| `npm run generate:importmap`        | Regenerate the admin component import map                                               |
+| `npm run migrate:create <name>`     | Generate a database migration from the current config                                   |
+| `npm run migrate`, `migrate:status` | Apply / list migrations (run before deploying a release that changed the content model) |
+| `npm run images`                    | Convert large images in `public/` to WebP                                               |
+| `scripts/backup.sh`                 | Database backup (see Backups)                                                           |
 
 Run `npm run lint && npm run typecheck && npm run format:check && npm run build` before every release.
 
@@ -200,24 +200,33 @@ Run `npm run lint && npm run typecheck && npm run format:check && npm run build`
 
 ### Database migrations
 
-Development uses schema push. Production uses migrations in `src/migrations/`, applied automatically when the app starts
-(`prodMigrations` in `payload.config.ts`). After changing collections, globals or fields:
+Development uses schema push (Payload edits the tables for you). Production uses the migrations in `src/migrations/`, which you
+apply **explicitly** with `npm run migrate` (Docker: the `tools` service; Vercel: part of the build command). After
+changing collections, globals or fields:
 
 ```bash
 npm run migrate:create add_something     # generates src/migrations/<timestamp>_add_something.ts
 git add src/migrations                   # commit it with the code change
 ```
 
-Never point a production build at a database that was created by development schema push; use a separate database.
+Never point a production build or `npm run migrate` at a database that was created by development schema push: Payload
+warns of data loss and waits for an answer (a build cannot answer, so it hangs). Production always uses its own database.
+The initial migration was tested on an empty database and produces the same schema (139 tables) as schema push.
 
 ### Option A: Vercel (+ Neon)
 
-1. Create a Postgres database (Neon) and the S3/R2 bucket (step 2). Run the seed once from your machine with
-   `DATABASE_URI` and the `S3_*` variables pointing at them (`NODE_ENV=production npm run seed` applies the migrations
-   first and uploads the images to the bucket).
-2. Create an S3/R2 bucket for media and set the `S3_*` variables (Vercel's filesystem is read-only).
-3. Import the repo in Vercel (settings are in `vercel.json`). Add every required variable from section 2 to the
-   project, with `NEXT_PUBLIC_SITE_URL=https://your-domain`.
+1. Create a Postgres database (Neon) and an S3/R2 bucket for media (Vercel's filesystem is read-only). Set the `S3_*`
+   variables.
+2. From your machine, with `DATABASE_URI` and the `S3_*` variables pointing at those, create the tables and import the
+   content **once**:
+
+   ```bash
+   NODE_ENV=production npm run migrate && NODE_ENV=production npm run seed
+   ```
+
+3. Import the repo in Vercel. `vercel.json` already runs `npm run migrate && npm run build`, so later releases migrate the
+   database automatically. Add every required variable from section 2 to the project, with
+   `NEXT_PUBLIC_SITE_URL=https://your-domain`.
 4. Deploy. Every push to `main` rebuilds; content edits do **not** need a rebuild.
 5. Add the domain under Settings → Domains.
 
@@ -236,7 +245,7 @@ cp .env.example .env
 #  and add:   SITE_DOMAIN=your-domain     POSTGRES_PASSWORD=<long random password>
 
 docker compose -f docker-compose.prod.yml up -d db
-docker compose -f docker-compose.prod.yml run --rm tools          # migrations + seed (first deployment only)
+docker compose -f docker-compose.prod.yml run --rm tools sh -c "npm run migrate && npm run seed"   # first deployment only
 
 cp .env .env.build                                                # build-time copy, see below
 #  edit .env.build: DATABASE_URI=postgresql://crackwits:<POSTGRES_PASSWORD>@127.0.0.1:5432/crackwits
@@ -247,7 +256,8 @@ docker compose -f docker-compose.prod.yml up -d
 Open `https://your-domain/admin` and create the first admin user. Caddy obtains the HTTPS certificate on first request.
 
 - The `.env` file is passed to the build as a BuildKit **secret**, so no secret ends up in an image layer.
-- Updating later: `git pull`, rebuild (`build app`), `up -d`. Migrations apply on start; do not re-run the seed.
+- Updating later: `git pull`, then `docker compose -f docker-compose.prod.yml run --rm tools` (applies new migrations;
+  never re-run the seed), `build app`, `up -d`.
 - Without `S3_BUCKET`, uploads go to the `media` Docker volume. Include it in your backups.
 - The Dockerfile and Compose files could not be run on the machine where they were written (no Docker engine was
   available), so treat the first run as a test: check `docker compose -f docker-compose.prod.yml logs -f app`.
@@ -258,6 +268,7 @@ Install Node 20 and Postgres, then:
 
 ```bash
 npm ci
+npm run migrate            # create/update the tables (first time: also NODE_ENV=production npm run seed)
 npm run build              # database must be reachable and seeded
 NODE_ENV=production npm start   # or run under pm2/systemd; put nginx or Caddy in front for HTTPS
 ```

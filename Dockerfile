@@ -2,7 +2,7 @@
 #
 # Targets:
 #   dev      Next.js dev server with hot reload (used by docker-compose.yml)
-#   tools    Full source + dev dependencies for one-off commands: seed, migrate (docker-compose.prod.yml)
+#   tools    Full source + dev dependencies for one-off commands: migrate, seed (docker-compose.prod.yml)
 #   runner   Small production image: the standalone Next.js server (default)
 #
 # `next build` renders pages from the CMS, so the build needs the database and the real environment
@@ -34,7 +34,8 @@ CMD ["npm", "run", "dev"]
 # ---- one-off tools (seed, migrate) ---------------------------------------------------------------
 FROM deps AS tools
 COPY . .
-CMD ["npm", "run", "seed"]
+# Safe default: apply database migrations. The seed is only ever run on purpose.
+CMD ["npm", "run", "migrate"]
 
 # ---- build -----------------------------------------------------------------------------------------
 FROM deps AS builder

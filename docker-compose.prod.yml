@@ -6,15 +6,16 @@
 #   2. docker compose -f docker-compose.prod.yml up -d db
 #   3. First deployment only: create the tables and import the site content BEFORE building
 #      (the build renders pages from the CMS, so it needs them):
-#        docker compose -f docker-compose.prod.yml run --rm tools
+#        docker compose -f docker-compose.prod.yml run --rm tools sh -c "npm run migrate && npm run seed"
 #   4. Build the app image (see "Build-time database" below):
 #        cp .env .env.build      then edit .env.build so DATABASE_URI is
 #        postgresql://crackwits:<POSTGRES_PASSWORD>@127.0.0.1:5432/crackwits
 #        docker compose -f docker-compose.prod.yml build app
 #   5. docker compose -f docker-compose.prod.yml up -d
 #
-# Later releases: git pull, then steps 4 and 5. The app applies pending database migrations by
-# itself when it starts (src/migrations); you never re-run the seed.
+# Later releases: git pull, then
+#        docker compose -f docker-compose.prod.yml run --rm tools      (applies new migrations; never re-run the seed)
+#   and steps 4 and 5.
 #
 # Build-time database: "next build" renders pages from the CMS, so the build needs a reachable
 # database. "network: host" lets the build reach the db container through the loopback port below.
@@ -97,10 +98,12 @@ services:
       - caddy-config:/config
 
   # One-off commands that need the source and dev dependencies: seed, migrate.
-  #   docker compose -f docker-compose.prod.yml run --rm tools            -> npm run seed
+  #   docker compose -f docker-compose.prod.yml run --rm tools                                  -> npm run migrate
+  #   docker compose -f docker-compose.prod.yml run --rm tools sh -c "npm run migrate && npm run seed"   (first deployment)
   #   docker compose -f docker-compose.prod.yml run --rm tools npm run migrate:status
   tools:
     profiles: ["tools"]
+    command: ["npm", "run", "migrate"]
     build:
       context: .
       target: tools
@@ -108,7 +111,6 @@ services:
       db:
         condition: service_healthy
     environment:
-      # Production mode applies the database migrations on startup, then the seed fills the tables.
       NODE_ENV: production
       NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?Set NEXT_PUBLIC_SITE_URL}
       PAYLOAD_SECRET: ${PAYLOAD_SECRET:?Set PAYLOAD_SECRET}
