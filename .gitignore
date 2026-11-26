@@ -37,3 +37,4 @@ public-upload/
 
 # local uploads when S3 is not configured
 /media
+backups

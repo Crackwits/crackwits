@@ -20,6 +20,7 @@ import { Industries, LegalPages, Partners, Services, TeamMembers, Testimonials }
 import { Users } from "./collections/Users";
 import { allGlobals } from "./globals";
 import { env, features } from "./lib/env";
+import { migrations } from "./migrations";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -106,6 +107,8 @@ export default buildConfig({
   db: postgresAdapter({
     pool: { connectionString: env.DATABASE_URI },
     migrationDir: path.resolve(dirname, "migrations"),
+    // In production the app applies pending migrations itself on startup (dev uses schema push).
+    prodMigrations: migrations,
   }),
   upload: { limits: { fileSize: 25 * 1024 * 1024 } },
   sharp,

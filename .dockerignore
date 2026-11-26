@@ -1,0 +1,25 @@
+# Never send secrets or local state into the build context
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+.claude
+.vscode
+
+# Rebuilt inside the image
+node_modules
+.next
+out
+*.tsbuildinfo
+
+# Local data
+media
+backups
+assets/originals
+
+# Docs and noise
+*.md
+!README.md
+.DS_Store
+npm-debug.log*

@@ -1,0 +1,76 @@
+# Launch checklist: things only you can do
+
+Tick these off in order. Everything else is already done in code.
+
+## 1. Secrets (do this first)
+
+- [ ] **Change the local Postgres password** that was pasted into the chat during development
+      (the `wits` user). It only ever lived in a local `.env`, but treat it as exposed.
+- [ ] Generate **new** production secrets (do not reuse the local ones):
+      `openssl rand -hex 32` for `PAYLOAD_SECRET`, `openssl rand -hex 24` for `PREVIEW_SECRET`.
+- [ ] Create a strong **database password** for production (`POSTGRES_PASSWORD` or the Neon password).
+- [ ] Store the production `.env` in a password manager. It must never be committed (`.env*` is gitignored).
+- [ ] If any key was ever pasted into chat, email or a screenshot (Cloudflare, SMTP, bucket keys): rotate it.
+
+## 2. Accounts and infrastructure
+
+- [ ] **Database:** create the production PostgreSQL database (Neon or on the server). Use a **separate** database from
+      development.
+- [ ] **Media bucket:** create a Cloudflare R2 (or S3) bucket, a **public** domain for it (custom domain or `r2.dev`), and an
+      API token limited to that bucket. Fill the `S3_*` variables. Add a CORS rule allowing your site origin.
+- [ ] **Email (SMTP):** create SMTP credentials (e.g. Resend, Postmark, Google Workspace) and a verified sender address.
+      Fill `SMTP_*`. Without it, new briefs are stored but nobody is emailed.
+- [ ] **Cloudflare Turnstile:** create a widget for your domain; fill `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and
+      `TURNSTILE_SECRET_KEY`. (The form works without it, but is easier for bots to hit.)
+- [ ] **Server (Docker/VPS route):** a Linux server with Docker, ports 80 and 443 open, and a firewall that keeps 5432 closed.
+- [ ] **Vercel route:** a Vercel project connected to the repository; all variables added; domain attached.
+
+## 3. Domain and HTTPS
+
+- [ ] Point the domain's DNS (A/AAAA record, or Vercel's records) at the server or Vercel.
+- [ ] Set `NEXT_PUBLIC_SITE_URL=https://your-domain` (no trailing slash) **before building**; it is baked into the build.
+- [ ] Docker route: set `SITE_DOMAIN` too; Caddy gets the certificate automatically once DNS resolves.
+- [ ] If the site should also answer on `www`, add it to `ALLOWED_ORIGINS` and redirect one to the other.
+
+## 4. First deployment
+
+- [ ] Follow "Deployment" in the README for your route (migrations and seed run **before** the first build).
+- [ ] Open `/admin` and create the first **admin** account (12+ character password).
+- [ ] Create accounts for editors with the **editor** role.
+- [ ] Open **Settings → Site settings** and fix the real **social links** (currently `#facebook`, `#instagram`, …),
+      the contact email and the default share image.
+- [ ] Check **Content → Case studies**: 24 of 25 are flagged "Draft content (needs review)", which keeps their badge and
+      `noindex`. Review `REVIEW.md`, replace the AI placeholder images, fill in the results figures, then untick the flag.
+- [ ] **Insights → Creative Output** has no date. Add one if you want it shown on the card.
+
+## 5. Verify on the live site
+
+- [ ] Home, Work, a case study, Services, About, Insights and an article, Contact and the legal pages load.
+- [ ] `/creative-output` redirects to `/insights/creative-output`.
+- [ ] Submit a test brief on `/briefus`: it appears under **Content → Briefs** (delete the test) and the email arrives.
+- [ ] Edit something in the admin, **Publish**, and see it on the site within a minute without a rebuild.
+- [ ] In the admin, click **Preview** on a case study and confirm Live Preview shows unpublished changes.
+- [ ] `/sitemap.xml` and `/robots.txt` look right. Submit the sitemap in Google Search Console.
+- [ ] Check response headers at securityheaders.com (CSP, HSTS, frame options should all be present).
+- [ ] Run Lighthouse on the live home page.
+
+## 6. Backups and monitoring
+
+- [ ] Schedule `scripts/backup.sh` (cron) and copy the dumps **off the server**.
+- [ ] **Do a test restore** into a scratch database.
+- [ ] Turn on versioning or replication for the media bucket.
+- [ ] Add an uptime check (UptimeRobot, Better Stack) on the home page and `/admin/login`.
+- [ ] Decide who gets the "new brief" emails and who watches the inbox.
+
+## 7. Licences and content questions
+
+- [ ] **URW Geometric font:** confirm your licence covers the production domain (files are in `public/fonts/`).
+- [ ] Confirm placeholder content flagged in `REVIEW.md` (domains, handles, client claims) before indexing the drafts.
+- [ ] The three Insights articles were copied from your own Medium posts; make sure you are happy to host them here too
+      (each has a "Read original on Medium" link).
+
+## 8. Ongoing
+
+- [ ] Run `npm audit --omit=dev` monthly; update Next.js and Payload when security releases appear.
+- [ ] After changing the content model, create and commit a migration (`npm run migrate:create <name>`).
+- [ ] Rotate `PAYLOAD_SECRET` and API keys when staff with access leave.

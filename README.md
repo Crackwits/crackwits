@@ -1,145 +1,333 @@
-# CRACKWITS — portfolio website
+# Crackwits website
 
-Production front end for crackwits.com, rebuilt from the reference site
-(crackwits-showreel.crackwits.chatgpt.site) with a case study for every brand.
+The Crackwits marketing site, driven by **Payload CMS 3** inside a **Next.js 15** app (App Router, TypeScript). Every
+piece of content (case studies, team, services, insights, legal pages, menu, footer, page copy) is edited in the admin
+panel at `/admin`; the public site reads it through Payload's Local API and updates within moments of publishing.
 
-- **Stack:** Next.js 15 (App Router) · React 19 · TypeScript · static export (`out/`)
-- **Design system:** the original stylesheet, kept verbatim in `src/app/site.css`
-  (URW Geometric, ink `#232122` / paper `#f7f7f5`, original reveal animations).
-  Case-study additions live in `src/app/case-study.css`.
+|           |                                                                               |
+| --------- | ----------------------------------------------------------------------------- |
+| Framework | Next.js 15.5 (React 19), TypeScript strict                                    |
+| CMS       | Payload 3.94 (admin + REST API in the same app; GraphQL is off)               |
+| Database  | PostgreSQL (Neon, Supabase, local, or Docker)                                 |
+| Media     | Local disk in development, S3-compatible bucket (Cloudflare R2) in production |
+| Styling   | The original hand-written CSS in `src/app/(frontend)/*.css` (no Tailwind)     |
+| Node      | 20 (`.nvmrc`)                                                                 |
 
-## Run locally
+Related docs: [`HANDOFF.md`](HANDOFF.md) (how the front end is built and its motion effects),
+[`DEPLOYMENT-CHECKLIST.md`](DEPLOYMENT-CHECKLIST.md) (everything to do by hand before going live),
+[`REVIEW.md`](REVIEW.md) (open content questions on draft case studies).
 
-Requires Node.js 18.18 or newer (20 recommended, see `.nvmrc`).
+---
+
+## 1. Run it locally
+
+You need Node 20+, npm, and a PostgreSQL database you can write to.
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
-npm run build      # static site in out/
-npm start          # serve out/ locally
+cp .env.example .env        # then fill it in, see "Environment variables"
+npm run dev                 # http://localhost:3000   (admin: /admin)
 ```
 
-No environment variables are required. Optional settings are listed in
-`.env.example` (copy it to `.env.local`).
+In development Payload creates and updates the tables for you (schema push), so there is nothing to migrate.
 
-`predev` / `prebuild` regenerate `src/content/case-studies/index.ts`, so new case
-studies are picked up automatically.
+**Fill the database with the current site content (once):**
 
-## Structure
-
-```
-src/app/                  routes (home, work, work/[slug], services, about, insights,
-                          creative-output, briefus, legal pages, 404)
-src/components/           SiteHeader (+ menu overlay), SiteFooter, HeaderThemeSync
-src/components/pages/     page bodies ported from the reference build
-src/components/case-study CaseStudyPage + code-built media (BrandBoard, browser /
-                          phone / poster mockups)
-src/content/brands.ts     the /work grid: order, names, categories, thumbnails
-src/content/case-studies/ one file per case study (rawbank.ts is the master)
-src/content/types.ts      the CaseStudy schema
-public/case-studies/<slug>/  per-brand imagery
-scripts/                  index generator, image optimiser, review checklist
+```bash
+npm run seed
 ```
 
-## Case studies
+**Create your first admin user:** open `http://localhost:3000/admin`. On a database with no users it shows a
+"create first user" screen; the first account is an `admin`. Add editors afterwards under **Users**
+(roles: `admin` manages users and settings, `editor` manages content).
+Passwords need at least 12 characters with three of: lowercase, uppercase, numbers, symbols.
 
-Every `/work/<slug>` page renders a `CaseStudy` object through the RAWBANK
-template: hero → overview + services + stats → brand system → content sections
-(`lead` = two images, `feature` = one wide image, `duo` = two portrait images)
-→ The Outcome → More Work.
+> If port 3000 is taken, Next uses 3001. Admin login then fails the CSRF check unless that origin is allowed: set
+> `NEXT_PUBLIC_SITE_URL=http://localhost:3001` or add `ALLOWED_ORIGINS=http://localhost:3001` to `.env`.
 
-Media can be a plain image or a code-built mockup driven by the brand tokens
-(`browser`, `phone`, `poster`); the brand-system board is either a supplied image
-(RAWBANK) or generated from `brandBoard.tokens`.
+### With Docker instead
 
-**Add a case study:** add the brand to `src/content/brands.ts`, create
-`src/content/case-studies/<slug>.ts` (copy an existing one), put images in
-`public/case-studies/<slug>/`.
+```bash
+cp .env.example .env        # set PAYLOAD_SECRET and PREVIEW_SECRET (the database comes from compose)
+docker compose up --build
+docker compose exec app npm run seed      # first run only
+```
 
-### Drafts and placeholders
+Site and admin are on port 3000, Postgres on `localhost:5544`. Source is mounted, so edits hot-reload.
 
-All case studies except RAWBANK are **drafts**: copy and imagery are temporary.
+---
 
-- `draft: true` pages show a small "Draft" badge, mark AI images with an
-  "AI placeholder" tag, and are `noindex`.
-- Metrics are `value: null` (shown as "—") until verified figures are supplied.
-- Each file's `review` array lists every assumption made while drafting.
-  `npm run review` compiles them into **REVIEW.md**.
-- To hide all markers site-wide for a preview, build with
-  `NEXT_PUBLIC_HIDE_DRAFT_MARKERS=1`.
+## 2. Environment variables
 
-When a case study is verified: replace images, fill in stats, clear `review`,
-set `draft: false`.
+Defined and validated in [`src/lib/env.ts`](src/lib/env.ts). The app refuses to start (or build) with a readable error
+if something required is missing or malformed. Copy [`.env.example`](.env.example); never commit `.env`.
 
-AI imagery was generated with Figma AI (file "Crackwits — Case Study Placeholder
-Imagery (AI)") and must not be presented as photography of real client work.
+| Variable                                                                                             | Required        | What it is                                                                                                                                                                                                       |
+| ---------------------------------------------------------------------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`                                                                               | yes             | Public origin, no trailing slash (`https://crackwits.com`). `https` is enforced in production (except `localhost`). Used for CORS/CSRF, canonical URLs, sitemap, previews.                                       |
+| `PAYLOAD_SECRET`                                                                                     | yes             | 32+ random characters (`openssl rand -hex 32`). Signs admin sessions. Changing it logs everyone out.                                                                                                             |
+| `PREVIEW_SECRET`                                                                                     | yes             | 16+ characters (`openssl rand -hex 24`). Protects the admin "Preview" links.                                                                                                                                     |
+| `DATABASE_URI`                                                                                       | yes             | `postgresql://user:password@host:5432/db`. URL-encode special characters in the password (`@` → `%40`).                                                                                                          |
+| `ALLOWED_ORIGINS`                                                                                    | no              | Extra origins allowed to use the API/admin, comma separated (e.g. a staging domain).                                                                                                                             |
+| `NEXT_PUBLIC_HIDE_DRAFT_MARKERS`                                                                     | no              | `1` hides the "Draft" badge and "AI placeholder" tags on case studies.                                                                                                                                           |
+| `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_URL` | all or none     | S3-compatible storage for uploads (Cloudflare R2: region `auto`, endpoint `https://<account>.r2.cloudflarestorage.com`). Empty = local disk (`./media`). `S3_PUBLIC_URL` is where the bucket is served publicly. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`                                      | all or none     | Sends the "new brief" notification and admin password-reset emails. Without it briefs are still stored and appear in the admin, and emails are only printed to the server log.                                   |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`                                             | both or neither | Cloudflare Turnstile on the contact form. Without it the form relies on a honeypot field and rate limiting.                                                                                                      |
 
-## Images
+Docker Compose additionally reads `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` and (production) `SITE_DOMAIN`.
 
-`npm run images` (`scripts/optimize-images.mjs`) converts large PNG/JPGs under `public/` to
-WebP (≤ 2048px), moves the originals to `assets/originals/`, and rewrites the
-references in `src/`. Run it again after adding new imagery.
+Only `NEXT_PUBLIC_*` values reach the browser; both are public by design.
 
-## Favicon
+---
 
-`npm run favicons` (`scripts/gen-favicons.mjs`) rebuilds `favicon.svg` (ink on light browser
-themes, white on dark), the PNG fallbacks and `apple-touch-icon.png` from
-`assets/originals/brand/crackwits-emblem-white.png`.
+## 3. The seed script
 
-## Deploy (GitHub + Vercel)
+`npm run seed` imports everything the site used to hardcode: all 25 case studies, team, partners, testimonials,
+services, industries, legal pages, the four Insights (three Medium articles with their images, plus Creative Output),
+the menu/footer/page copy, and about 240 media files from `public/`.
 
-1. Create an empty GitHub repository, then from this folder:
+- It matches records by slug/title/filename and updates them, so it is safe to re-run **on a fresh database**.
+- **Do not re-run it on a live site after editors have changed content**: it resets the seeded records to the original text.
+- Optional: set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` to also create the first admin (otherwise use the admin screen).
+- Source data: `src/seed/data.ts` (page copy) and `src/seed/legacy/` (case studies, legal text). The article text and
+  images come from `src/seed/articles/` and `public/insights/`; `node scripts/import-medium-articles.mjs` rebuilds
+  those from the saved Medium extracts in `src/seed/articles/raw/`.
 
-   ```bash
-   git init
-   git add .
-   git commit -m "Crackwits website"
-   git branch -M main
-   git remote add origin https://github.com/<your-account>/<repo>.git
-   git push -u origin main
-   ```
+---
 
-2. In Vercel: **Add New → Project → Import** the repository and use:
+## 4. Project structure
 
-   | Setting               | Value                                                                                                            |
-   | --------------------- | ---------------------------------------------------------------------------------------------------------------- |
-   | Framework Preset      | **Next.js**                                                                                                      |
-   | Root Directory        | `./` (repository root)                                                                                           |
-   | Build Command         | `npm run build`                                                                                                  |
-   | Output Directory      | leave **empty / default** (Next.js preset; the site is a static export, `output: "export"` in `next.config.mjs`) |
-   | Install Command       | `npm install`                                                                                                    |
-   | Node.js Version       | 20.x                                                                                                             |
-   | Environment Variables | none required (optional ones in `.env.example`)                                                                  |
+```
+src/
+  app/(frontend)/    public site: pages, layout, sitemap, error/not-found, /api/brief, CSS
+  app/(payload)/     admin panel + REST API routes, admin theme (custom.scss)
+  access/            access-control helpers (isAdmin, isStaff, publishedOrStaff, …)
+  blocks/            reusable block definitions (article layout, case-study media)
+  collections/       Payload collections: CaseStudies, Insights, Pages, Media, Users, simple.ts, …
+  components/        React components: pages/, case-study/, admin/ (branding), shared header/footer
+  fields/            small helpers for building Payload fields
+  globals/           Payload globals: site settings, header, footer, page copy
+  hooks/             Payload hooks: revalidation, password policy, image metadata stripping
+  lib/cms/           loaders that read Payload and return plain view-models (types.ts)
+  lib/env.ts         validated environment
+  migrations/        database migrations (generated; applied automatically in production)
+  seed/              seed script, content data, imported articles
+  utilities/         small pure helpers (SEO metadata, rate limit, dates, URLs)
+  middleware.ts      per-IP rate limits on admin login / reset endpoints
+  payload.config.ts  the Payload configuration
+public/              images, videos, fonts served by the site
+scripts/             backup, image optimiser, Medium importer, favicon generator
+```
 
-   `vercel.json` pins the framework, install and build commands, so the
-   defaults Vercel detects already match this table.
+Data flow: **Payload (Postgres) → `src/lib/cms/index.ts` loaders → plain view-models → page components**.
+Page components never see Payload types. Loaders cache results under tags; the hooks in `src/hooks/revalidate.ts`
+refresh those tags (and the affected paths) whenever an editor publishes, so no rebuild is needed.
 
-3. Add your domain under **Project → Settings → Domains**, and set
-   `NEXT_PUBLIC_SITE_URL` to it if it is not `https://crackwits.com`.
+### Draft vs published, and preview
 
-`npm run build` runs `prebuild` first (regenerates the case-study index), then
-`next build`, which writes the static site to `out/`. Any other static host
-works too: build, then upload `out/` and serve `404.html` for unknown paths.
+Case studies, insights and pages have drafts, autosave, version history and scheduled publishing. The public site shows
+only published content. **Preview** and **Live Preview** in the admin open the page in Draft Mode (via
+`/next/preview`, which needs a signed-in admin and `PREVIEW_SECRET`).
 
-The contact form (`/briefus`) has no backend: on submit it opens a prefilled
-`mailto:hello@crackwits.com`. Wire it to a form service or API route when one
-is available.
+Case studies have a **"Draft content (needs review)"** checkbox. While ticked, the page shows the small "Draft" badge and
+is hidden from search engines and the sitemap. Untick it once the copy and images are final.
 
-## Not included / needs attention
+---
 
-- **High-resolution masters** — `assets/originals/` (≈275 MB) holds the
-  unoptimised masters the WebP files in `public/` were made from: AI image PNGs,
-  the original site's PNG thumbnails, and photo masters. They are not in git or
-  the ZIP; only the originals supplied by Crackwits (brand emblem, Mylk Ma'am and
-  TRS photos) are. The site does not need any of them to build.
-- **AI placeholder imagery** — every `ai: true` image (plus the two Raw Bank
-  board photos) was generated with Figma AI. The files are ordinary WebPs in
-  `public/` with no runtime link to Figma or Claude, but they are placeholders,
-  not client work. See REVIEW.md.
-- **Draft copy** — 24 case studies are drafts with assumptions to verify
-  (REVIEW.md). They are `noindex` and show a Draft badge until `draft: false`.
-- **URW Geometric font** — the `.otf` files in `public/fonts/` came from the
-  original site build. URW Geometric is a commercial typeface: confirm the
-  web-font licence covers this domain before going live.
-- **Reference material** — the mirrored original site used for the rebuild
-  (`_reference/`) and local tool settings (`.claude/`) are excluded.
+## 5. Adding things
+
+### New content type (a collection)
+
+1. Create `src/collections/MyThing.ts` (copy a small one from `src/collections/simple.ts`). Give it explicit `access`
+   (`read`, `create`, `update`, `delete`), an `admin.group`, and `hooks` that revalidate (`revalidateCollection`).
+2. Register it in `collections: [...]` in `src/payload.config.ts`.
+3. `npm run generate:types` (updates `src/payload-types.ts`) and `npm run generate:importmap`.
+4. Add a view-model type in `src/lib/cms/types.ts` and a loader in `src/lib/cms/index.ts` (copy `getServicesPage` or `getInsight`).
+5. Render it in a page component under `src/components/pages/` and a route under `src/app/(frontend)/`.
+6. **Create a migration** for production: `npm run migrate:create <name>`, review it, commit it (see "Database migrations").
+
+### New page copy (a global) or new fields on an existing type
+
+Same steps: edit `src/globals/index.ts` (or the collection), regenerate types, extend the loader/type, use it in the
+component, and create a migration.
+
+### New page built from blocks
+
+Admin → **Pages** → create a page with the article blocks (hero, intro, sections with captioned figures, closing,
+"more insights"). To show it under `/insights/<slug>`, create an Insight and choose the page under
+**Editorial layout**. Pages that are not attached to an insight are served at `/<slug>`.
+
+### New article
+
+Admin → **Insights** → create one: title, category, slug, date, excerpt, card image, then the **Article** tab
+(hero, rich-text body with images and captions, optional original link). It appears on `/insights` and gets its own page
+and sitemap entry automatically.
+
+### New case study
+
+Admin → **Case studies** → create one. Set the sort order (the Work grid follows it), the thumbnail and hover image,
+sections, brand board, and two "More Work" cards. Nothing in code changes.
+
+---
+
+## 6. Scripts
+
+| Command                             | What it does                                                             |
+| ----------------------------------- | ------------------------------------------------------------------------ |
+| `npm run dev`                       | Development server with hot reload                                       |
+| `npm run build` / `npm start`       | Production build / server (the build needs the database, see Deployment) |
+| `npm run seed`                      | Import the original content (see section 3)                              |
+| `npm run lint`, `lint:fix`          | ESLint (Next, React hooks, jsx-a11y, no `any`)                           |
+| `npm run format`, `format:check`    | Prettier                                                                 |
+| `npm run typecheck`                 | `tsc --noEmit`                                                           |
+| `npm run knip`                      | Find unused files, exports and dependencies                              |
+| `npm run generate:types`            | Regenerate `src/payload-types.ts`                                        |
+| `npm run generate:importmap`        | Regenerate the admin component import map                                |
+| `npm run migrate:create <name>`     | Generate a database migration from the current config                    |
+| `npm run migrate`, `migrate:status` | Apply / list migrations (production applies them itself on start)        |
+| `npm run images`                    | Convert large images in `public/` to WebP                                |
+| `scripts/backup.sh`                 | Database backup (see Backups)                                            |
+
+Run `npm run lint && npm run typecheck && npm run format:check && npm run build` before every release.
+
+---
+
+## 7. Deployment
+
+> **Important:** `next build` renders pages from the CMS, so the **database must be reachable and already contain the
+> tables and content when you build**. For a brand-new database run the migrations and the seed first (they are part of
+> the Docker steps below).
+
+### Database migrations
+
+Development uses schema push. Production uses migrations in `src/migrations/`, applied automatically when the app starts
+(`prodMigrations` in `payload.config.ts`). After changing collections, globals or fields:
+
+```bash
+npm run migrate:create add_something     # generates src/migrations/<timestamp>_add_something.ts
+git add src/migrations                   # commit it with the code change
+```
+
+Never point a production build at a database that was created by development schema push; use a separate database.
+
+### Option A: Vercel (+ Neon)
+
+1. Create a Postgres database (Neon) and the S3/R2 bucket (step 2). Run the seed once from your machine with
+   `DATABASE_URI` and the `S3_*` variables pointing at them (`NODE_ENV=production npm run seed` applies the migrations
+   first and uploads the images to the bucket).
+2. Create an S3/R2 bucket for media and set the `S3_*` variables (Vercel's filesystem is read-only).
+3. Import the repo in Vercel (settings are in `vercel.json`). Add every required variable from section 2 to the
+   project, with `NEXT_PUBLIC_SITE_URL=https://your-domain`.
+4. Deploy. Every push to `main` rebuilds; content edits do **not** need a rebuild.
+5. Add the domain under Settings → Domains.
+
+Limits to know: Vercel caps request bodies at 4.5 MB, so large uploads through the admin can fail (upload big files
+straight to the bucket, or enable Payload's client-side uploads for the S3 plugin). The in-memory rate limiter is per
+serverless instance, so it is a soft limit there; put Cloudflare's rate limiting in front for a hard one.
+
+### Option B: a VPS with Docker (app + database + HTTPS)
+
+On a Linux server with Docker and a domain whose DNS points at it:
+
+```bash
+git clone <repo> crackwits && cd crackwits
+cp .env.example .env
+#  edit .env: NEXT_PUBLIC_SITE_URL=https://your-domain, PAYLOAD_SECRET, PREVIEW_SECRET, S3_* (recommended), SMTP_*, TURNSTILE_*
+#  and add:   SITE_DOMAIN=your-domain     POSTGRES_PASSWORD=<long random password>
+
+docker compose -f docker-compose.prod.yml up -d db
+docker compose -f docker-compose.prod.yml run --rm tools          # migrations + seed (first deployment only)
+
+cp .env .env.build                                                # build-time copy, see below
+#  edit .env.build: DATABASE_URI=postgresql://crackwits:<POSTGRES_PASSWORD>@127.0.0.1:5432/crackwits
+docker compose -f docker-compose.prod.yml build app
+docker compose -f docker-compose.prod.yml up -d
+```
+
+Open `https://your-domain/admin` and create the first admin user. Caddy obtains the HTTPS certificate on first request.
+
+- The `.env` file is passed to the build as a BuildKit **secret**, so no secret ends up in an image layer.
+- Updating later: `git pull`, rebuild (`build app`), `up -d`. Migrations apply on start; do not re-run the seed.
+- Without `S3_BUCKET`, uploads go to the `media` Docker volume. Include it in your backups.
+- The Dockerfile and Compose files could not be run on the machine where they were written (no Docker engine was
+  available), so treat the first run as a test: check `docker compose -f docker-compose.prod.yml logs -f app`.
+
+### Option C: a VPS without Docker
+
+Install Node 20 and Postgres, then:
+
+```bash
+npm ci
+npm run build              # database must be reachable and seeded
+NODE_ENV=production npm start   # or run under pm2/systemd; put nginx or Caddy in front for HTTPS
+```
+
+For a brand-new database run `NODE_ENV=production npm run seed` before the first build. The reverse proxy must set
+`X-Forwarded-For` (nginx: `proxy_set_header X-Forwarded-For $remote_addr;`) for the rate limits to see real client addresses.
+
+### After deploying
+
+Open the admin → **Settings → Site settings** and replace the `#` social links, check the contact email and default
+SEO. Submit a test brief on `/briefus` and confirm it appears under **Content → Briefs** (and, with SMTP set, in the inbox).
+
+---
+
+## 8. Backups
+
+You need two things: the **database** (all content) and the **media files**.
+
+**Database.** [`scripts/backup.sh`](scripts/backup.sh) writes a compressed `pg_dump` to `./backups` and prunes old ones.
+
+```bash
+scripts/backup.sh                          # uses DATABASE_URI from .env
+BACKUP_DOCKER=1 scripts/backup.sh          # through the db container (docker-compose.prod.yml)
+
+# nightly at 02:30, keep 30 days:
+30 2 * * *  cd /srv/crackwits && KEEP_DAYS=30 scripts/backup.sh >> backups/backup.log 2>&1
+```
+
+Copy `./backups` **off the server** (rclone/rsync to R2, S3 or another machine), otherwise a dead server takes the
+backups with it. Managed hosts add their own protection: Neon keeps point-in-time history, check your plan's retention.
+Restore with `gunzip -c backups/<file>.sql.gz | psql "$DATABASE_URI"`, and **test a restore into a scratch database**
+before you need it.
+
+**Media.** With S3/R2, turn on bucket versioning and a lifecycle rule, or replicate to a second bucket
+(`rclone sync r2:crackwits-media backup:crackwits-media`). With the local `media` volume, archive it alongside the
+database dumps. The originals of the site's own images also live in `public/` in git.
+
+**Also keep safe:** your `.env` (in a password manager, not in git) and the repository itself. Losing `PAYLOAD_SECRET`
+only logs users out; losing the database or the bucket loses content.
+
+---
+
+## 9. Security notes
+
+Implemented in Phases 4–5 (see git history): validated environment, role-gated admin, strong-password policy, account
+lockout (5 attempts / 10 minutes) and per-IP login limits, short-lived `httpOnly`/`SameSite=Strict` sessions, CSRF and
+CORS limited to the site origin, upload type/size limits with EXIF stripping, CSP and the other security headers
+(`next.config.mjs`), brief form with honeypot/Turnstile/rate limit/validation, GraphQL disabled, `npm audit` reviewed.
+
+Known trade-offs:
+
+- The script CSP keeps `'unsafe-inline'` because Next's hydration needs it (a nonce would make every page dynamic).
+- Rate limits are in-memory, per server process. Scaling to several instances needs a shared store (Redis/Upstash).
+- Next.js 15.5.29 is outside Payload 3.94's declared peer range (it lists 15.4.x), forced with an `overrides` entry in
+  `package.json` because 15.4.x still has critical advisories. Re-check when Payload publishes a newer release.
+- Remaining `npm audit` items are dev-tooling (`esbuild`, `drizzle-kit`) and the rich-text editor's unused server renderer.
+- Colour contrast of some muted grey text and the small filter buttons is below WCAG AA; fixing it changes the design.
+
+Run `npm audit --omit=dev` regularly and update Next.js/Payload promptly.
+
+---
+
+## 10. Troubleshooting
+
+| Symptom                                        | Fix                                                                                                 |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `Invalid environment configuration` on start   | The listed variable is missing or malformed; see section 2.                                         |
+| Admin login does nothing / 403                 | The browser origin is not `NEXT_PUBLIC_SITE_URL` or in `ALLOWED_ORIGINS` (a different port counts). |
+| `payload` CLI fails with `Illegal constructor` | Needs `"type": "module"` in `package.json` (already set); use Node 20/22.                           |
+| `EBUSY`/`EPERM` on `npm install` (Windows)     | Stop `npm run dev` first; it locks Next's compiler binary.                                          |
+| Build fails with a database/connection error   | `next build` needs the database (see Deployment).                                                   |
+| Pages show old content after an edit           | Only published content is shown; save with **Publish**, not just draft.                             |
+| Images 404 locally after cloning               | Run `npm run seed` (uploads live in the database and `./media`, not in git).                        |

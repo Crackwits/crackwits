@@ -1,0 +1,72 @@
+# Local development: the site (with hot reload) plus a Postgres database.
+#
+#   cp .env.example .env     # set PAYLOAD_SECRET and PREVIEW_SECRET (see the comments in the file)
+#   docker compose up --build
+#   docker compose exec app npm run seed      # first run only: imports the site content
+#
+# Site and admin: http://localhost:3000 and http://localhost:3000/admin
+# The database is also published on localhost:5544 for tools such as pgAdmin.
+# For the production setup (HTTPS, migrations, no source mount) see docker-compose.prod.yml.
+
+name: crackwits
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-crackwits}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-crackwits}
+      POSTGRES_DB: ${POSTGRES_DB:-crackwits}
+    ports:
+      - "127.0.0.1:5544:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      target: dev
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: development
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:?Set PAYLOAD_SECRET in .env (openssl rand -hex 32)}
+      PREVIEW_SECRET: ${PREVIEW_SECRET:?Set PREVIEW_SECRET in .env (openssl rand -hex 24)}
+      # Inside the compose network the database host is "db", whatever .env says.
+      DATABASE_URI: postgresql://${POSTGRES_USER:-crackwits}:${POSTGRES_PASSWORD:-crackwits}@db:5432/${POSTGRES_DB:-crackwits}
+      # Optional: media storage, email and Turnstile, passed through from .env when set.
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_REGION: ${S3_REGION:-}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+      S3_PUBLIC_URL: ${S3_PUBLIC_URL:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${NEXT_PUBLIC_TURNSTILE_SITE_KEY:-}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+    volumes:
+      - .:/app
+      # Keep the container's own Linux dependencies and build cache, not the host's.
+      - app-node-modules:/app/node_modules
+      - app-next-cache:/app/.next
+      - app-media:/app/media
+
+volumes:
+  db-data:
+  app-node-modules:
+  app-next-cache:
+  app-media:
